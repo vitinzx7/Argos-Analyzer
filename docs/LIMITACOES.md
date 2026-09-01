@@ -1,0 +1,196 @@
+# Limitações conhecidas
+
+Problemas identificados e **não** resolvidos, com o motivo de não terem sido
+resolvidos. Cada relatório de bloco aponta para cá em vez de repetir esta lista.
+
+Última atualização: Bloco 2.
+
+Estado: `ABERTA` (não tratada) · `RESOLVIDA` (com o bloco que resolveu).
+
+---
+
+## L1 — Um verbo concede MATCH a todos os termos da frase, sem teto · ABERTA
+
+A regra D1 não impõe limite de termos por frase. Uma única frase com um verbo
+válido promove a MATCH todas as tecnologias que ela contiver.
+
+Ocorrência real no currículo:
+
+> "Desenvolvi e publiquei uma aplicação web com backend Java, banco de dados
+> PostgreSQL e containers Docker na Azure Container Apps."
+
+Isso concederá MATCH a Java, PostgreSQL, Docker e Azure a partir de um único
+"Desenvolvi". Neste caso o resultado é legítimo — as quatro foram de fato
+usadas no projeto.
+
+Risco: uma lista disfarçada de frase, como "Desenvolvi projetos com Java,
+Python, Go, Rust, Kubernetes e AWS", produziria seis MATCH indevidos.
+
+**Por que não foi tratada:** medir a frequência real do padrão no CSV do Bloco 5
+antes de introduzir mitigação, para não adicionar parâmetro de calibragem sem
+evidência.
+
+---
+
+## L2 — Requisito fora do dicionário não é contado · ABERTA
+
+O denominador da fórmula de score só inclui requisitos reconhecidos, então o
+score pode inflar artificialmente numa vaga que peça tecnologias desconhecidas
+pelo sistema.
+
+**Mitigação prevista** (Bloco 7 e 8): mostrar na tela quantos requisitos foram
+identificados e documentar a limitação no README.
+
+---
+
+## L3 — Regra possivelmente sobreajustada a um único currículo · ABERTA
+
+Todos os achados O1 a O5 em [DECISOES.md](DECISOES.md) vêm de um só documento.
+O padrão binário de lista versus frase pode não se repetir em currículos de
+outra pessoa ou de outro template.
+
+---
+
+## L4 — Cobertura incompleta contra texto real · ABERTA
+
+Nenhuma das duas vagas reais pede Java, Spring, Docker, PostgreSQL ou cloud.
+Todo o lado de desenvolvimento do currículo fica sem exercício contra texto
+real e ruidoso. Os aliases `Postgres`/`JS`/`k8s` e o par Docker/React só são
+exercitados pelas vagas sintéticas, que são limpas e previsíveis.
+
+Tentativa de resolver automaticamente, falhou:
+
+```
+$ curl "https://remotive.com/api/remote-jobs?category=software-dev&limit=200"
+total devolvido: 18; com java ou spring: 1 ("Senior QA Engineer")
+```
+
+LinkedIn, Gupy e Indeed bloqueiam acesso automatizado.
+
+**Depende de:** o usuário colar manualmente uma vaga real de backend Java
+júnior ou estágio.
+
+---
+
+## L5 — Denominador pequeno torna o score frágil · ABERTA
+
+A vaga real de suporte produz apenas **3** requisitos reconhecidos. Com 3
+requisitos, cada decisão vale 33,3 pontos e um único erro de classificação
+desloca o score de 100 para 67. O score dessa vaga terá pouca resolução e alta
+variância.
+
+---
+
+## L6 — Ordenação por comprimento não é ordenação por especificidade · ABERTA
+
+O algoritmo casa o termo mais longo primeiro, mas comprimento de string não
+equivale a especificidade semântica.
+
+Caso real, já corrigido pontualmente no Bloco 2: o alias `pacote office` (13
+caracteres) vencia o canônico `office 365` (10), fazendo com que
+"pacote Office 365" fosse classificado como Microsoft Office. Corrigido com o
+alias mais específico `pacote office 365`, mas **a causa raiz permanece** e não
+houve varredura sistemática de outros pares.
+
+Varredura parcial executada, apenas sobre nomes canônicos — 9 pares onde um
+nome está contido em outro:
+
+```
+azure    dentro de  azure container apps
+docker   dentro de  docker compose
+git      dentro de  github
+git      dentro de  gitlab
+java     dentro de  javascript
+sql      dentro de  mysql
+sql      dentro de  postgresql
+sql      dentro de  sql server
+windows  dentro de  windows server
+```
+
+**Importante:** esses 9 pares **não são defeitos**. São exatamente o caso para
+o qual o mecanismo de "termo mais longo primeiro" existe, e todos foram
+verificados como corretos. O defeito aparece só quando a leitura mais longa é a
+**errada**, como no caso do Office 365.
+
+A varredura está incompleta: ela cobre apenas nomes canônicos, porque a API
+pública do dicionário não expõe os aliases. Uma varredura completa incluindo
+aliases produziria mais pares.
+
+---
+
+## L7 — Alinhamento de índices · RESOLVIDA no Bloco 2
+
+Era: o recorte da evidência dependia de a normalização preservar o comprimento
+do texto, o que é falso para acento escrito de forma decomposta (NFD).
+
+O defeito era grave: em texto NFD, `findIn("Manutenção de Docker")` devolvia
+`matchedText=[e Dock]` em vez de `[Docker]`, violando a regra R2 na prática.
+
+Resolvido com um mapa de índices que associa cada caractere do texto
+normalizado ao trecho do original que o gerou.
+
+---
+
+## L8 — "Spring Boot" não satisfaz uma vaga que peça "Spring" · ABERTA
+
+`spring` é alias de Spring Framework e `Spring Boot` é canônico separado. Como
+o termo mais longo vence e consome a região, um currículo que diga apenas
+"Spring Boot" **não** casa com uma vaga que peça "Spring".
+
+Verificado:
+
+```
+[Experiencia com Spring Boot]     -> [Spring Boot]
+[Experiencia com Spring]          -> [Spring Framework]
+[Spring Framework e Spring Boot]  -> [Spring Framework, Spring Boot]
+```
+
+Não foi decidido se isso é o comportamento desejado. Semanticamente, quem usa
+Spring Boot usa Spring; mas tratá-los como equivalentes apagaria a distinção em
+vagas que peçam Spring Framework puro. **Precisa de decisão do usuário.**
+
+---
+
+## L9 — Composições dependem de alias cadastrado à mão · ABERTA
+
+Depois que a checagem de borda passou a valer para os dois lados, `.net` exige
+borda limpa à esquerda. Formas como `ASP.NET` só continuam sendo reconhecidas
+porque existe o alias `asp.net` cadastrado manualmente.
+
+Outras composições análogas não previstas deixarão de casar **silenciosamente**.
+Não há mecanismo genérico.
+
+---
+
+## L10 — Consumo guloso sem backtracking · ABERTA
+
+Uma forma mais longa que case e consuma a região impede formas menores ali,
+mesmo que a leitura menor fosse a correta. Foi exatamente o mecanismo do
+defeito do "pacote Office 365". O algoritmo não reavalia decisões tomadas.
+
+Relacionada a L6, mas não idêntica: L6 é sobre a **ordenação** escolher o
+candidato errado; L10 é sobre a **irreversibilidade** da escolha.
+
+---
+
+## L11 — Versão colada ao nome não é reconhecida · ABERTA
+
+A checagem de borda simétrica rejeita o termo quando ele encosta em dígito.
+Verificado:
+
+```
+[Projetos em C++11]      -> []          [Projetos em C++ 11]      -> [C++]
+[Java21 no curriculo]    -> []          [Java 21 no curriculo]    -> [Java]
+[Python3 no script]      -> []
+[Windows11 na estacao]   -> []          (a vaga real escreve "Windows 11")
+```
+
+**Regressão parcial introduzida no Bloco 2.** O caso `C++11` funcionava antes
+da correção da borda simétrica, porque o lado direito não era checado quando o
+termo terminava em pontuação. Os casos `Java21`, `Python3` e `Windows11` já
+eram rejeitados antes e **não** são regressão.
+
+Não corrigida: as fixtures atuais escrevem sempre com espaço ("Windows 11",
+"Java 21"), então o impacto real é desconhecido. Corrigir exigiria relaxar a
+borda ao lado de dígitos, o que reabriria o risco de falso positivo que a
+checagem simétrica fechou.
