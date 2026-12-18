@@ -54,7 +54,7 @@ public final class LocalSummaryGenerator implements SummaryGenerator {
         }
 
         if (!partials.isEmpty()) {
-            summary.append(" Aparecem so em listas, sem uma frase de acao: ")
+            summary.append(" Evidencia parcial ou conjunto incompleto: ")
                     .append(names(partials)).append('.')
                     .append(" Se voce ja usou esses termos em projetos, descreva o que fez.");
         }
@@ -79,7 +79,7 @@ public final class LocalSummaryGenerator implements SummaryGenerator {
         if (count == 0) {
             return "";
         }
-        return count + " trecho(s) de requisito da vaga nao foram avaliados "
+        return count + " trecho(s) fora da cobertura tecnica "
                 + "(formacao, idioma ou termos fora do dicionario). ";
     }
 

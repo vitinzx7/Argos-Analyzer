@@ -31,8 +31,8 @@ aba **Colar texto**), cole a descrição da vaga e clique em **Analisar** ou use
 `Ctrl` + `Enter`. O resultado substitui o formulário: à esquerda fica o resumo
 (cobertura, contagem por status e avisos) e à direita três abas. **Requisitos**
 mostra o trecho de evidência de cada requisito, com filtro por status.
-**Como melhorar** mostra a simulação de melhora. **Não avaliado** mostra o que a
-vaga pede e o programa não avaliou. **Editar análise** volta ao formulário com
+**Como melhorar** mostra a simulação de melhora. **Fora da nota** reúne
+atividades, formação, idiomas e trechos para conferência. **Editar análise** volta ao formulário com
 os dados preenchidos, e **Copiar resultado** copia tudo como texto.
 
 Para gerar o JAR:
@@ -90,6 +90,9 @@ Resposta:
 
 - `priority`: `REQUIRED` (obrigatório, peso 1) ou `PREFERRED` (diferencial,
   peso 0,5).
+- `weight` e `points` indicam o peso e a contribuição de cada item.
+- `responsibilities` reúne atividades com prioridade `RESPONSIBILITY` e peso zero.
+  Uma exigência explícita na seção de atividades continua valendo como requisito.
 - `components`: decisão de cada parte quando o requisito é um conjunto, como
   `TCP/IP + DNS + DHCP`.
 - `unevaluated`: trechos de requisito da vaga que não entraram no score, com
@@ -106,23 +109,26 @@ Cada requisito reconhecido recebe um status:
 
 ```
 MATCH   = o termo aparece em uma frase com verbo de ação em 1ª pessoa do passado
-PARTIAL = o termo aparece, mas só em listas ou frases sem verbo de ação
-MISSING = o termo não aparece, ou só aparece negado ("sem Docker",
-          "Nunca utilizei AWS")
+PARTIAL = há menção sem ação reconhecida ou o conjunto está incompleto
+MISSING = falta evidência válida, inclusive quando só há negação ou intenção identificada
 ```
 
-Os verbos considerados são: desenvolvi, implementei, criei, publiquei, realizei,
-utilizei, configurei, apoiei, mantive, escrevi.
+A lista em `ActionVerbs` inclui ações como instalar, configurar e diagnosticar
+na primeira pessoa do passado. Em “Utilizei Java e quero estudar Linux”, a
+ação vale para Java. O plano de estudar Linux fica fora da evidência.
 
 Uma vaga que diga "Azure, AWS ou GCP" gera um único requisito de alternativas,
 satisfeito por qualquer uma das três (ver D11 em `docs/DECISOES.md`). Termos
 entre parênteses, como "noções de redes (TCP/IP, DNS, DHCP)", viram um único
-conjunto, avaliado parte por parte (D14).
+conjunto, avaliado parte por parte (D14). Grupos de alternativas ligados
+por “ou”, como chamados (Jira, GLPI) ou scripts (Bash, PowerShell), contam
+uma vez. Com “e” entre os grupos, cada um vale separadamente.
 
 A vaga é lida por seção (D13). O que está em "Diferenciais", ou num trecho
 com "desejável", vale metade. O que está em benefícios, local e horário não é
 requisito. Formação, idioma e trechos sem termo do dicionário aparecem na
-tela como "não avaliado" (D15).
+aba “Fora da nota”. Quando há evidência de formação ou idioma, `profileNote`
+indica o que conferir sem afirmar elegibilidade.
 
 O score é a média ponderada dos status, em uma escala de 0 a 100:
 
@@ -231,8 +237,8 @@ e quantos pontos cada uma daria (D21). A cobertura real não muda e o programa
 não escreve o currículo: como ele não sabe se a pessoa usou o termo, o texto é
 sempre condicional.
 
-- **A, só em lista:** o requisito aparece sem frase de ação. "Se você usou
-  React em algum projeto, descreva isso numa frase de ação."
+- **A, parcial** — todos os termos estão presentes, mas falta evidência de
+  prática. Descreva o contexto, a tarefa e o resultado se tiver usado a tecnologia.
 - **B, indício:** o requisito falta, mas outro termo do currículo o sugere.
   "Seu currículo tem Java. Se você trabalha com Back-end, cite Back-end numa
   frase de ação." Os indícios são de mão única: Java indica Back-end, mas
@@ -314,7 +320,8 @@ resumematch.feedback.path=/caminho/feedback.csv
   principalmente desenvolvimento backend, suporte, infraestrutura, office e RPA.
 - A classificação depende de frases com verbo em 1ª pessoa do passado. Currículos
   escritos em terceira pessoa ou em tópicos sem verbo tendem a gerar `PARTIAL`.
-- Um verbo em uma frase concede `MATCH` a todos os termos daquela frase.
+- Um verbo pode favorecer outros termos no mesmo trecho quando a mudança
+  de contexto não é reconhecida.
 - O score **não** é probabilidade de contratação, não simula ATS e não avalia
   formação, senioridade, localização ou pretensão salarial.
 - O PDF é processado em memória e não é armazenado. O CSV guarda apenas os

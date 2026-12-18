@@ -1139,3 +1139,41 @@ button.small[aria-pressed="true"] {
         opacity: 0;
     }
 }
+
+.breakdown {
+    display: grid;
+    gap: 6px;
+    padding: 12px 0;
+    border-block: 1px solid var(--line);
+    font-size: .87rem;
+}
+
+.breakdown > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--muted);
+}
+
+.breakdown strong {
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
+#routine {
+    margin: 18px 0;
+}
+
+#routine h3 {
+    margin-block: 0 6px;
+}
+
+.requirement .decision {
+    margin-block: 4px 10px;
+    line-height: 1.5;
+}
+
+@media (max-width: 580px) {
+    .result-tabs { flex-wrap: wrap; }
+    .result-tab { padding: 10px 7px; font-size: .84rem; }
+}
