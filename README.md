@@ -8,6 +8,9 @@ local e classifica cada requisito pela evidência encontrada no currículo. Não
 modelo de linguagem, chamada externa nem banco de dados: a análise é determinística
 e roda inteira na máquina.
 
+Feito com Java 21, Spring Boot 4 e Apache PDFBox, com front-end em HTML, CSS e
+JavaScript puro e cerca de 270 testes automatizados.
+
 > This repository currently contains a Proof of Concept.
 > The scoring algorithm should not be interpreted as a real hiring
 > probability or as a simulation of a specific ATS.
@@ -150,7 +153,8 @@ explícito no currículo".
 
 ## Registro em CSV
 
-Cada análise concluída grava uma linha por requisito em `analises.csv`:
+O registro vem **desligado**. Ligado, cada análise concluída grava uma linha
+por requisito em `analises.csv`:
 
 ```csv
 data,requisito,status,evidencia
@@ -161,10 +165,11 @@ O arquivo é local, está no `.gitignore` e pode conter trechos do currículo.
 E-mail e telefone saem mascarados como `[email]` e `[telefone]`, e um campo que
 comece com `=`, `+`, `-` ou `@` recebe um apóstrofo para não virar fórmula na
 planilha.
-Para desligar o registro ou mudar o caminho:
+Por guardar trecho de currículo de quem usa, só ligue quando o currículo for
+seu (uso local):
 
 ```properties
-resumematch.csv.enabled=false
+resumematch.csv.enabled=true
 resumematch.csv.path=/caminho/analises.csv
 ```
 
@@ -359,6 +364,7 @@ src/main/java/com/resumematch/
 ├── analysis/   orquestração da análise
 ├── api/        controller, configuração e tratamento de erros
 ├── dictionary/ dicionário de tecnologias e normalização
+├── feedback/   marcações de certo ou errado e medida de acerto
 ├── log/        registro CSV
 ├── matcher/    frases, requisitos, classificação, score, simulação e resumo
 └── pdf/        extração de texto do PDF
