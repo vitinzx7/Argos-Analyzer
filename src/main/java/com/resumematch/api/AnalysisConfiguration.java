@@ -5,13 +5,14 @@ import java.nio.file.Path;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 
 import com.resumematch.analysis.AnalysisLog;
-import com.resumematch.analysis.AnalysisService;
 import com.resumematch.dictionary.TechnologyDictionary;
 import com.resumematch.feedback.FeedbackStore;
 import com.resumematch.log.AnalysisCsvLogger;
 import com.resumematch.log.JobMemory;
+import com.resumematch.matcher.ImprovementSimulator;
 import com.resumematch.matcher.JobRequirementExtractor;
 import com.resumematch.matcher.LocalSummaryGenerator;
 import com.resumematch.matcher.RequirementMatcher;
@@ -80,28 +81,17 @@ public class AnalysisConfiguration {
     }
 
     @Bean
-    public AnalysisService analysisService(
-            PdfTextExtractor pdfTextExtractor,
-            SentenceSplitter sentenceSplitter,
-            JobRequirementExtractor jobRequirementExtractor,
-            RequirementMatcher requirementMatcher,
-            ScoreCalculator scoreCalculator,
-            SummaryGenerator summaryGenerator,
-            AnalysisCsvLogger analysisCsvLogger,
-            JobMemory jobMemory) {
-        // Cada registro trata a propria falha, entao um nao impede o outro.
-        AnalysisLog logs = (result, jobText) -> {
+    public ImprovementSimulator improvementSimulator(RequirementMatcher matcher, ScoreCalculator scoreCalculator) {
+        return new ImprovementSimulator(matcher, scoreCalculator);
+    }
+
+    /** Cada registro trata a propria falha, entao um nao impede o outro. */
+    @Bean
+    @Primary
+    public AnalysisLog analysisLog(AnalysisCsvLogger analysisCsvLogger, JobMemory jobMemory) {
+        return (result, jobText) -> {
             analysisCsvLogger.log(result, jobText);
             jobMemory.log(result, jobText);
         };
-        return new AnalysisService(
-                pdfTextExtractor,
-                sentenceSplitter,
-                jobRequirementExtractor,
-                requirementMatcher,
-                scoreCalculator,
-                summaryGenerator,
-                logs,
-                jobMemory);
     }
 }
