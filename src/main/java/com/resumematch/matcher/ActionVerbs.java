@@ -12,8 +12,8 @@ import com.resumematch.dictionary.TextNormalizer;
  */
 public final class ActionVerbs {
 
-    private static final Pattern PATTERN = Pattern.compile(
-            "\\b(desenvolvi|implementei|criei|publiquei|realizei|utilizei|configurei|apoiei|mantive|escrevi)\\b");
+    static final String VERBS = "desenvolvi|implementei|criei|publiquei|realizei|utilizei|configurei|apoiei|mantive|escrevi";
+    private static final Pattern PATTERN = Pattern.compile("\\b(" + VERBS + ")\\b");
 
     // A negacao so anula o verbo quando vem logo antes dele, na mesma oracao.
     // Assim "Sem experiencia previa, desenvolvi..." continua valendo.
