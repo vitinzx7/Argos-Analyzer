@@ -409,4 +409,16 @@ class RequirementMatcherTest {
         assertThat(match("Utilizei Java, tenho conhecimentos de Linux.", "Linux").getFirst().status())
                 .isEqualTo(MatchStatus.PARTIAL);
     }
+
+    @Test
+    void reconheceAcoesDeInfraestruturaSemPromoverListaOuNegacao() {
+        for (String verb : List.of("Instalei", "Configurei", "Administrei", "Monitorei")) {
+            assertThat(match(verb + " Linux.", "Linux").getFirst().status()).isEqualTo(MatchStatus.MATCH);
+        }
+        assertThat(match("Instalação e configuração de Linux.", "Linux").getFirst().status())
+                .isEqualTo(MatchStatus.PARTIAL);
+        assertThat(match("Nunca instalei Linux.", "Linux").getFirst().status()).isEqualTo(MatchStatus.MISSING);
+        assertThat(match("Diagnostiquei problemas de hardware.", "Hardware").getFirst().status())
+                .isEqualTo(MatchStatus.MATCH);
+    }
 }
