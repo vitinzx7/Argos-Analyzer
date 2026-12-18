@@ -9,17 +9,66 @@ import com.resumematch.dictionary.TextNormalizer;
 /**
  * Procura no curriculo a formacao e o idioma que a vaga pede.
  *
- * Nao compara curso nem nivel: so mostra o trecho do curriculo que parece
- * responder, para a pessoa conferir. Nada disso entra no score.
+ * Sinaliza curso, situacao e nivel declarado para conferencia, fora da nota.
  */
 public final class ProfileEvidence {
 
     private static final Pattern EDUCATION = Pattern.compile(
             "\\b(?:cursando|graduacao|graduad[oa]|bacharelado|bacharel|tecnologo|licenciatura"
                     + "|ensino superior|superior (?:completo|incompleto|em andamento)"
-                    + "|universidade|faculdade|centro universitario)\\b");
+                    + "|universidade|faculdade|centro universitario|ads|analise e desenvolvimento de sistemas)\\b");
     private static final List<String> LANGUAGES = List.of(
             "ingles", "espanhol", "frances", "alemao", "italiano", "mandarim", "japones");
+
+    private static final Pattern COMPUTING = Pattern.compile(
+            "\\b(?:ads|analise e desenvolvimento de sistemas|sistemas de informacao|redes de computadores"
+                    + "|ciencia da computacao|engenharia (?:da computacao|de software)|tecnologia da informacao|ti)\\b");
+    private static final Pattern STUDYING = Pattern.compile(
+            "\\b(?:cursando|em andamento|conclusao prevista|[0-9]+[º°o]? (?:semestre|periodo))\\b");
+    private static final Pattern COMPLETED = Pattern.compile(
+            "\\b(?:graduad[oa]|formad[oa]|concluid[oa]|superior completo|graduacao completa)\\b");
+    private static final Pattern LEVEL = Pattern.compile("\\b[a-c][12]\\b");
+    private static final Pattern DESCRIPTION = Pattern.compile(
+            "\\b(?:basic[oa]|intermediari[oa]|avancad[oa]|fluente)\\b");
+
+    static String note(UnevaluatedItem.Reason reason, String jobText, String evidence) {
+        String job = TextNormalizer.normalize(jobText);
+        String resume = TextNormalizer.normalize(evidence);
+        if (reason == UnevaluatedItem.Reason.EDUCATION) {
+            boolean related = COMPUTING.matcher(job).find() && COMPUTING.matcher(resume).find()
+                    && (job.contains("correlat") || job.contains("afins") || job.contains("ensino superior em ti"));
+            String field = related ? "Possível área correlata em TI. " : "Confirme o curso exigido. ";
+            if (STUDYING.matcher(resume).find()) {
+                return field + (COMPLETED.matcher(job).find()
+                        ? "Curso em andamento. A vaga pede conclusão." : "Curso em andamento.");
+            }
+            if (COMPLETED.matcher(resume).find()) {
+                return field + (STUDYING.matcher(job).find()
+                        ? "Curso concluído. Confirme a matrícula atual." : "Conclusão declarada.");
+            }
+            return field + "Confirme a situação da matrícula.";
+        }
+        if (LANGUAGES.stream().filter(language -> resume.contains(language)).count() > 1) {
+            return "Há vários idiomas no trecho. Confira o nível de cada um.";
+        }
+        var level = LEVEL.matcher(resume);
+        String declared = level.find() ? level.group().toUpperCase(java.util.Locale.ROOT)
+                : evidenceLevel(evidence);
+        String detail = declared == null ? "Nível a confirmar. " : "Nível declarado " + declared + ". ";
+        if (job.contains("tecnic") || job.contains("leitura")) {
+            boolean reading = resume.contains("leitura de documentacao") || resume.contains("li documentacao");
+            return detail + (reading ? "Há menção a leitura de documentação."
+                    : "Confirme a leitura de documentação técnica.");
+        }
+        return detail + "Confira o nível pedido pela vaga.";
+    }
+
+    private static String evidenceLevel(String evidence) {
+        var normalized = TextNormalizer.map(evidence);
+        var level = DESCRIPTION.matcher(normalized.value());
+        return level.find() ? evidence.substring(normalized.originalStart(level.start()),
+                normalized.originalEnd(level.end())) : null;
+    }
 
     private ProfileEvidence() {
     }

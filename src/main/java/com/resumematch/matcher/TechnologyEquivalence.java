@@ -18,6 +18,7 @@ public final class TechnologyEquivalence {
             Map.entry("Azure", Set.of("Azure Container Apps")),
             Map.entry("Docker", Set.of("Docker Compose")),
             Map.entry("Linux", Set.of("Kali Linux", "Ubuntu", "Debian", "Red Hat")),
+            Map.entry("Virtualização", Set.of("VMware", "Hyper-V", "VirtualBox", "Proxmox")),
             Map.entry("Windows", Set.of("Windows Server")),
             Map.entry("Shell Script", Set.of("Bash")));
 

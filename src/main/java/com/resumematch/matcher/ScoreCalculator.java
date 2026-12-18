@@ -18,14 +18,10 @@ public final class ScoreCalculator {
         double points = 0.0;
         double possible = 0.0;
         for (RequirementMatch requirement : requirements) {
-            double weight = requirement.priority().weight();
-            possible += weight;
-            points += weight * switch (requirement.status()) {
-                case MATCH -> 1.0;
-                case PARTIAL -> 0.5;
-                case MISSING -> 0.0;
-            };
+            possible += requirement.getWeight();
+            points += requirement.getPoints();
         }
+        if (possible == 0) return 0.0;
         double score = points / possible * 100.0;
         return Math.round(score * 10.0) / 10.0;
     }

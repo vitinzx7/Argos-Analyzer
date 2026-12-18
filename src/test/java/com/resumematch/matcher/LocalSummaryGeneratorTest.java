@@ -35,7 +35,7 @@ class LocalSummaryGeneratorTest {
                         UnevaluatedItem.Reason.LANGUAGE)), List.of());
 
         assertThat(generator.generate(List.of(match("Java", MatchStatus.MATCH)), 100.0, job))
-                .contains("2 trecho(s) de requisito da vaga nao foram avaliados")
+                .contains("2 trecho(s) fora da cobertura tecnica")
                 .endsWith("nao e nota do candidato nem probabilidade de contratacao.");
         assertThat(generator.generate(List.of(), 0.0, job))
                 .contains("Nenhum requisito reconhecido")

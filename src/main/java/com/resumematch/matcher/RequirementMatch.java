@@ -47,4 +47,16 @@ public record RequirementMatch(String name, MatchStatus status, String evidence,
     public RequirementMatch(String name, MatchStatus status, String evidence) {
         this(name, status, evidence, RequirementPriority.REQUIRED);
     }
+
+    public double getWeight() {
+        return priority.weight();
+    }
+
+    public double getPoints() {
+        return getWeight() * switch (status) {
+            case MATCH -> 1.0;
+            case PARTIAL -> 0.5;
+            case MISSING -> 0.0;
+        };
+    }
 }

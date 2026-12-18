@@ -146,4 +146,11 @@ class WebUiIntegrationTest {
                 .build();
         return client.send(request, HttpResponse.BodyHandlers.ofString());
     }
+
+    @Test
+    void mostraDetalhamentoDaCobertura() throws Exception {
+        assertThat(get("/").body()).contains("id=\"breakdown\"", "id=\"routine\"", "Fora da nota");
+        assertThat(get("/app.js").body()).contains("item.profileNote", "item.points", "data.responsibilities")
+                .doesNotContain("só em lista");
+    }
 }

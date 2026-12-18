@@ -14,7 +14,7 @@ public final class ActionVerbs {
 
     static final String VERBS = "desenvolvi|implementei|criei|publiquei|realizei|utilizei|configurei|apoiei|mantive|escrevi"
             + "|instalei|formatei|administrei|diagnostiquei|resolvi|monitorei|documentei|atendi|corrigi"
-            + "|automatizei|integrei|implantei|testei|gerenciei|provisionei|migrei|reparei";
+            + "|automatizei|integrei|implantei|testei|gerenciei|provisionei|migrei|reparei|inventariei|virtualizei";
     private static final Pattern PATTERN = Pattern.compile("\\b(" + VERBS + ")\\b");
 
     // A negacao so anula o verbo quando vem logo antes dele, na mesma oracao.

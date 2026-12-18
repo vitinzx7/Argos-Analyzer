@@ -74,13 +74,15 @@ public final class AnalysisService {
         List<Sentence> sentences = sentenceSplitter.split(resumeText);
         JobExtraction job = requirementExtractor.read(jobText);
         List<RequirementMatch> matches = matcher.matchRequirements(job.requirements(), resumeText, sentences);
+        List<RequirementMatch> responsibilities = job.responsibilities().isEmpty() ? List.of()
+                : matcher.matchRequirements(job.responsibilities(), resumeText, sentences);
         double score = scoreCalculator.calculate(matches);
         String summary = summaryGenerator.generate(matches, score, job) + hiddenTextNote(pdfCheck);
         // Consulta antes de gravar, senao a analise atual se acharia na memoria.
         PreviousAnalysis previous = jobHistory.previous(jobText);
         AnalysisResult result = new AnalysisResult(matches.isEmpty() ? null : score, matches, summary,
                 ProfileEvidence.attach(job.unevaluated(), resumeText, sentences), job.unknownTerms(),
-                pdfCheck, improvementSimulator.simulate(matches, resumeText, sentences), previous);
+                pdfCheck, improvementSimulator.simulate(matches, resumeText, sentences), previous, responsibilities);
         analysisLog.log(result, jobText);
         return result;
     }

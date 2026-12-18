@@ -102,6 +102,7 @@
                 <span id="score-fill"></span>
             </div>
             <ul class="tally" id="tally" aria-label="Requisitos por status"></ul>
+            <div id="breakdown" class="breakdown"></div>
             <p class="hint" id="required-gap"></p>
             <p id="previous-analysis" class="notice" role="status" hidden></p>
             <p id="pdf-warning" class="warning" role="alert" hidden></p>
@@ -125,7 +126,7 @@
                 </button>
                 <button type="button" class="result-tab" role="tab" id="tab-unevaluated"
                         aria-selected="false" aria-controls="panel-unevaluated" tabindex="-1">
-                    Não avaliado <span class="count" id="count-unevaluated">0</span>
+                    Fora da nota <span class="count" id="count-unevaluated">0</span>
                 </button>
             </div>
 
@@ -142,8 +143,8 @@
                         <p class="eyebrow">Simulação de melhora</p>
                         <h2>O que aumentaria a cobertura, se for verdade</h2>
                         <p class="hint">
-                            Não muda a cobertura técnica e não escreve o currículo. O programa não sabe
-                            se você usou o termo: cada sugestão só vale se for verdade.
+                            A simulação recalcula a nota supondo evidência completa nos itens sugeridos.
+                            A cobertura atual continua a mesma. Inclua apenas experiências reais.
                         </p>
                     </div>
                     <p id="simulation-total" class="simulation-total"></p>
@@ -157,9 +158,14 @@
                      aria-labelledby="tab-unevaluated" hidden>
                 <div class="panel-head">
                     <p class="eyebrow">Fora do cálculo</p>
-                    <h2>O que a vaga pede e o programa não avaliou</h2>
-                    <p class="hint">Estes trechos da vaga não entraram na cobertura. Confira você mesmo.</p>
+                    <h2>Rotina e outros critérios</h2>
+                    <p class="hint">Atividades, formação e idiomas ficam fora da cobertura técnica. Confira os trechos antes de concluir se atende à vaga.</p>
                 </div>
+                <section id="routine" hidden>
+                    <h3>Atividades da vaga</h3>
+                    <p class="hint">Conhecer uma ferramenta não comprova todas as atividades feitas com ela.</p>
+                    <ul class="requirement-list" id="routine-list"></ul>
+                </section>
                 <div id="unevaluated"></div>
             </section>
         </div>

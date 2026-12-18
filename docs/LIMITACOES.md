@@ -324,11 +324,11 @@ inicial, também deixa de se juntar à linha seguinte.
 
 ---
 
-## L21 — Formação e idioma não comparam área nem nível · ABERTA
+## L21 — Formação e idioma exigem conferência · ABERTA
 
-A D18 só mostra uma frase do currículo que parece responder. "Cursando
-Ciência da Computação" na vaga e "Tecnólogo em Gastronomia" no currículo são
-tratados igual, e "Inglês avançado" é respondido por "Inglês básico".
+A indicação considera alguns cursos de TI, a situação do curso e o nível
+declarado no trecho encontrado. Não garante equivalência curricular,
+matrícula ativa nem capacidade de leitura de documentação técnica.
 
 ---
 
@@ -359,10 +359,8 @@ Front-end, diferencial, que vem de "Noções de front-end com JS ou React". A
 cobertura dessa vaga muda para o mesmo currículo. O título já gerava Java do
 mesmo jeito antes deste bloco.
 
-As responsabilidades também geram os dois. "Atuar no desenvolvimento tanto do
-Front-end quanto do Back-end" vira Front-end e Back-end, ambos obrigatórios
-(conferido com o extrator). Na revisão do bloco, com uma vaga real que não
-está no repositório, a cobertura do mesmo currículo caiu de 62,5 para 56,3.
+Atividades em seções reconhecidas de responsabilidades ficam separadas.
+Títulos não reconhecidos podem fazer o extrator tratar a rotina como requisito.
 
 A tabela de indícios também é pequena: só cobre Git, Back-end e Front-end. Um
 requisito ausente fora dela sempre cai em "Sem indício no currículo", mesmo
@@ -378,15 +376,11 @@ cada um pesa sozinho:
 ```
 "Noções de front-end com JS ou React." (diferencial)
   -> Front-end, JavaScript, React: três diferenciais, peso 1,5 em vez de 0,5
-"Noções de redes (TCP/IP, DNS, DHCP)" (obrigatório)
-  -> Redes de Computadores e o conjunto TCP/IP + DNS + DHCP: dois obrigatórios
 ```
 
-"JS ou React" não vira alternativa porque JavaScript e React não são da mesma
-família (D11). O Front-end entrou com a D21; a divisão de "JS ou React" e o
-"Redes de Computadores" em dobro já existiam. Na simulação de melhora, a mesma
-linha pode aparecer repetida em "Sem indício no currículo": no teste da tela,
-"Redes de Computadores" e "TCP/IP · DNS · DHCP" apareceram lado a lado.
+"JS ou React" ainda fica separado fora dos grupos de alternativas.
+Já o conjunto de protocolos de redes substitui o nome genérico quando
+os dois aparecem com a mesma prioridade. Essa regra só cobre TCP/IP, DNS e DHCP.
 
 Antes da família {Maven, Gradle}, "Maven ou Gradle" também virava dois
 obrigatórios. A causa é a mesma: só agrupa o que a lista de famílias conhece.
