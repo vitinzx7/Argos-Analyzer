@@ -320,6 +320,26 @@ resumematch.feedback.path=/caminho/feedback.csv
 - O PDF é processado em memória e não é armazenado. O CSV guarda apenas os
   trechos usados como evidência.
 
+## Segurança
+
+A aplicação foi feita para rodar na própria máquina:
+
+- sobe em `127.0.0.1`, então só quem está no computador acessa. Para expor,
+  troque `server.address` e leia o resto desta seção antes;
+- `/api/patterns` e `/api/feedback` mostram dados do dono. Sem
+  `resumematch.admin.token` elas só respondem para a própria máquina; com o
+  token, exigem o cabeçalho `X-Admin-Token`. Atrás de proxy reverso, defina o
+  token, porque ali toda requisição parece vir de `127.0.0.1`;
+- as rotas de análise aceitam 20 análises por minuto por IP e 4 ao mesmo
+  tempo no servidor, e o texto colado pode ter até 1 MB:
+
+```properties
+resumematch.admin.token=
+resumematch.limits.analyses-per-minute=20
+resumematch.limits.max-concurrent=4
+resumematch.limits.max-text-bytes=1048576
+```
+
 ## Privacidade
 
 - O currículo enviado não é salvo pela aplicação.
