@@ -313,4 +313,16 @@ class AnalysisServiceTest {
         assertThat(service.analyze("Utilizei Java.", job).score()).isZero();
         assertThat(service.analyze("Utilizei AWS.", "Nuvem (AWS e Azure)").score()).isEqualTo(50.0);
     }
+
+    @Test
+    void protocolosDetalhamRedesUmaVez() {
+        String job = "Noções de redes (TCP/IP, DNS, DHCP).";
+        for (String text : List.of("Configurei TCP/IP, DNS e DHCP.", "Configurei redes com TCP/IP, DNS e DHCP.")) {
+            assertThat(service.analyze(text, job).score()).isEqualTo(100.0);
+        }
+        assertThat(service.analyze("Redes de Computadores (40 h).", job).score()).isZero();
+        assertThat(service.analyze("Configurei DNS.", job).score()).isEqualTo(50.0);
+        assertThat(service.analyze("Redes", "Requisitos: Redes.\nDiferenciais: protocolos (DNS, DHCP).")
+                .requirements()).hasSize(2);
+    }
 }

@@ -52,6 +52,7 @@ public final class JobRequirementExtractor {
             "\\b(?:ingles|espanhol|frances|alemao|italiano|mandarim|japones|idiomas?|english|spanish)\\b");
     private static final Set<JobSection> LISTED_SECTIONS = Set.of(
             JobSection.REQUIREMENTS, JobSection.RESPONSIBILITIES, JobSection.PREFERRED);
+    private static final Set<String> NETWORK_PROTOCOLS = Set.of("TCP/IP", "DNS", "DHCP");
     private static final int MAX_UNEVALUATED = 50;
     private static final int MAX_TEXT = 200;
 
@@ -238,8 +239,20 @@ public final class JobRequirementExtractor {
         items.stream().filter(item -> item.kind() != Kind.SINGLE)
                 .forEach(item -> grouped.addAll(item.technologies()));
 
+        // O conjunto ja detalha o dominio. Um diferencial nao substitui uma exigencia.
+        Set<RequirementPriority> networkDetails = new HashSet<>();
+        for (Item item : items) {
+            if (item.kind() == Kind.ALL && NETWORK_PROTOCOLS.containsAll(item.technologies())) {
+                networkDetails.add(item.priority());
+            }
+        }
+
         Map<String, JobRequirement> requirements = new LinkedHashMap<>();
         for (Item item : items) {
+            if (item.kind() == Kind.SINGLE && item.technologies().getFirst().equals("Redes de Computadores")
+                    && networkDetails.contains(item.priority())) {
+                continue;
+            }
             JobRequirement requirement = switch (item.kind()) {
                 case ALL -> JobRequirement.composite(item.technologies(), item.priority());
                 case ANY -> new JobRequirement(
