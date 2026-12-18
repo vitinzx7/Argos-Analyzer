@@ -53,4 +53,28 @@ class ProfileEvidenceTest {
 
         assertThat(item.resumeEvidence()).isNull();
     }
+
+    @Test
+    void sinalizaAreaCorrelataESituacaoSemGarantirElegibilidade() {
+        var education = UnevaluatedItem.Reason.EDUCATION;
+        assertThat(ProfileEvidence.note(education, "Cursando ciência da computação ou áreas correlatas",
+                "ADS, 3º período")).contains("Possível área correlata", "em andamento");
+        assertThat(ProfileEvidence.note(education, "Ensino superior completo", "Cursando ADS"))
+                .contains("vaga pede conclusão");
+        assertThat(ProfileEvidence.note(education, "Cursando ADS", "Graduação concluída"))
+                .contains("matrícula atual");
+        assertThat(ProfileEvidence.note(education, "Cursando TI ou áreas correlatas", "Cursando música"))
+                .doesNotContain("Possível área correlata");
+    }
+
+    @Test
+    void nivelNaoComprovaLeituraTecnica() {
+        var item = attach(new UnevaluatedItem("Inglês técnico", JobSection.PREFERRED,
+                UnevaluatedItem.Reason.LANGUAGE)).getFirst();
+        assertThat(item.profileNote()).contains("B1", "Confirme a leitura");
+        assertThat(ProfileEvidence.note(item.reason(), "Inglês técnico", "Inglês avançado, leitura de documentação"))
+                .contains("avançado", "Há menção");
+        assertThat(ProfileEvidence.note(item.reason(), "Inglês", "Inglês e espanhol B2"))
+                .contains("vários idiomas");
+    }
 }
