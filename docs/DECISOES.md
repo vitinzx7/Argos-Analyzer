@@ -122,7 +122,7 @@ maiúscula, continuam separando parágrafos.
 
 **Linha com cara de nome não se junta à seguinte**: duas a seis palavras, só
 letras, todas com inicial maiúscula (fora "de", "da", "do", "dos", "das" e
-"e"). Sem isso, "Victor Douglas Sant'Anna Dideus" grudava em "Estudante de TI
+"e"). Sem isso, "Ana Clara Sant'Anna Ribeiro" grudava em "Estudante de TI
 | ... Redes" e o nome virava evidência de "Redes de Computadores".
 
 **Passada 2, separar frases** sobre o texto já remontado, por `.`, `!`, `?` e
@@ -151,7 +151,7 @@ primeiro, com limite de palavra. Preservar `C#`, `C++`, `.NET` e `Node.js`, que
 morrem se a normalização remover pontuação.
 
 Precisa cobrir termos de suporte, infraestrutura, office e RPA, e não apenas
-stack de desenvolvimento — as duas vagas reais são de suporte.
+stack de desenvolvimento — as duas vagas de referência são de suporte.
 
 Ampliação para vagas de suporte, infraestrutura e segurança, a partir dos
 nomes que a lista "não avaliado" (D15) mostrou numa vaga real de estágio em
