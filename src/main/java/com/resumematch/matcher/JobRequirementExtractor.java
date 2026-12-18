@@ -142,6 +142,7 @@ public final class JobRequirementExtractor {
         List<TermOccurrence> loose = new ArrayList<>(occurrences);
 
         Matcher parentheses = PARENTHESES.matcher(jobText).region(segment.start(), segment.end());
+        int lastClose = -1;
         while (parentheses.find()) {
             int open = parentheses.start();
             int close = parentheses.end();
@@ -152,12 +153,22 @@ public final class JobRequirementExtractor {
             if (technologies.size() < 2) {
                 continue;
             }
-            if (EXAMPLE_CUE.matcher(TextNormalizer.normalize(parentheses.group(1))).find()
-                    || TechnologyFamilies.sameFamily(technologies)) {
-                segmentItems.add(new Item(technologies, priority, Kind.ANY, open));
+            String list = TextNormalizer.normalize(parentheses.group(1));
+            boolean any = EXAMPLE_CUE.matcher(list).find() || list.matches("(?s).*\\bou\\b.*")
+                    || (TechnologyFamilies.sameFamily(technologies) && !list.matches("(?s).*\\be\\b.*"));
+            // (A, B) ou ferramentas (C, D) oferece uma unica escolha.
+            if (any && lastClose >= 0 && segmentItems.getLast().kind() == Kind.ANY
+                    && jobText.substring(lastClose, open).matches("(?iu)\\s*,?\\s*(?:e/)?ou\\b[^(),;:]*")
+                    && loose.stream().noneMatch(term -> term.start() > segmentItems.getLast().position()
+                            && term.start() < open)) {
+                Item previous = segmentItems.removeLast();
+                List<String> options = new ArrayList<>(previous.technologies());
+                options.addAll(technologies);
+                segmentItems.add(new Item(distinct(options), priority, Kind.ANY, previous.position()));
             } else {
-                segmentItems.add(new Item(technologies, priority, Kind.ALL, open));
+                segmentItems.add(new Item(technologies, priority, any ? Kind.ANY : Kind.ALL, open));
             }
+            lastClose = close;
             loose.removeAll(inside);
         }
 

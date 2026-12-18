@@ -300,4 +300,17 @@ class AnalysisServiceTest {
             return new ByteArrayInputStream(out.toByteArray());
         }
     }
+
+    @Test
+    void distingueEscolhaDeAcumuloEntreGrupos() {
+        String job = "Diferenciais: chamados (Jira, Zendesk, GLPI) ou scripts (PowerShell/Bash).";
+        String both = job.replace(" ou ", " e ");
+        for (String text : List.of("Utilizei Jira.", "Desenvolvi scripts em Bash.")) {
+            assertThat(service.analyze(text, job).score()).isEqualTo(100.0);
+            assertThat(service.analyze(text, both).score()).isEqualTo(50.0);
+        }
+        assertThat(service.analyze("Utilizei Jira e Bash.", job).score()).isEqualTo(100.0);
+        assertThat(service.analyze("Utilizei Java.", job).score()).isZero();
+        assertThat(service.analyze("Utilizei AWS.", "Nuvem (AWS e Azure)").score()).isEqualTo(50.0);
+    }
 }
