@@ -9,22 +9,23 @@ package com.resumematch.matcher;
  * @param resumeEvidence para formacao e idioma, o trecho do curriculo que
  *        parece responder ao pedido; null quando nao ha ou quando nao se aplica
  */
-public record UnevaluatedItem(String text, JobSection section, Reason reason, String resumeEvidence) {
+public record UnevaluatedItem(String text, JobSection section, Reason reason, String resumeEvidence,
+        String profileNote) {
 
     public enum Reason {
-        /** Formacao academica: o programa ainda nao compara curso. */
+        /** Formacao para conferencia. */
         EDUCATION,
-        /** Idioma: o programa ainda nao compara idioma. */
+        /** Idioma para conferencia. */
         LANGUAGE,
         /** Nenhum termo do dicionario no trecho. */
         NO_KNOWN_TERM
     }
 
     public UnevaluatedItem(String text, JobSection section, Reason reason) {
-        this(text, section, reason, null);
+        this(text, section, reason, null, null);
     }
 
     UnevaluatedItem withResumeEvidence(String evidence) {
-        return new UnevaluatedItem(text, section, reason, evidence);
+        return new UnevaluatedItem(text, section, reason, evidence, ProfileEvidence.note(reason, text, evidence));
     }
 }
