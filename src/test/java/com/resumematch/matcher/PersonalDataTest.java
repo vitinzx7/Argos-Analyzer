@@ -8,8 +8,8 @@ class PersonalDataTest {
 
     @Test
     void mascaraEmail() {
-        assertThat(PersonalData.mask("Victor | Desenvolvedor Java | victor@email.com"))
-                .isEqualTo("Victor | Desenvolvedor Java | [email]");
+        assertThat(PersonalData.mask("Ana | Desenvolvedor Java | ana@email.com"))
+                .isEqualTo("Ana | Desenvolvedor Java | [email]");
         assertThat(PersonalData.mask("contato: nome.sobrenome+cv@empresa.com.br"))
                 .isEqualTo("contato: [email]");
     }
@@ -41,7 +41,7 @@ class PersonalDataTest {
 
     @Test
     void reconheceLinhaDeContatoSoPorPadraoReal() {
-        assertThat(PersonalData.isContactLine("victor@email.com")).isTrue();
+        assertThat(PersonalData.isContactLine("ana@email.com")).isTrue();
         assertThat(PersonalData.isContactLine("(61) 99999-9999")).isTrue();
         assertThat(PersonalData.isContactLine("linkedin.com/in/fulano")).isTrue();
         assertThat(PersonalData.isContactLine("github.com/fulano")).isTrue();

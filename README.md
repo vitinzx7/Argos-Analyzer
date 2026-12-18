@@ -8,6 +8,9 @@ local e classifica cada requisito pela evidência encontrada no currículo. Não
 modelo de linguagem, chamada externa nem banco de dados: a análise é determinística
 e roda inteira na máquina.
 
+Feito com Java 21, Spring Boot 4 e Apache PDFBox, com front-end em HTML, CSS e
+JavaScript puro e cerca de 270 testes automatizados.
+
 > This repository currently contains a Proof of Concept.
 > The scoring algorithm should not be interpreted as a real hiring
 > probability or as a simulation of a specific ATS.
@@ -341,6 +344,7 @@ src/main/java/com/resumematch/
 ├── analysis/   orquestração da análise
 ├── api/        controller, configuração e tratamento de erros
 ├── dictionary/ dicionário de tecnologias e normalização
+├── feedback/   marcações de certo ou errado e medida de acerto
 ├── log/        registro CSV
 ├── matcher/    frases, requisitos, classificação, score, simulação e resumo
 └── pdf/        extração de texto do PDF
