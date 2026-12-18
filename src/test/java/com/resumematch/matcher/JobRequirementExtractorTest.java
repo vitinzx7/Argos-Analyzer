@@ -189,13 +189,14 @@ class JobRequirementExtractorTest {
     void leParentesesDeVagaNoFormatoDoLinkedin() throws IOException {
         String job = Files.readString(Path.of("src/test/resources/vagas-sinteticas/vaga4_estagio_ti_rpa_formato_linkedin.txt"));
 
+        assertThat(extractor.read(job).responsibilities()).extracting(JobRequirement::name)
+                .containsExactly("Help Desk", "RPA");
         assertThat(extractor.requirements(job)).containsExactly(
-                new JobRequirement("Help Desk", REQUIRED),
-                new JobRequirement("RPA", REQUIRED),
                 new JobRequirement("Windows + Linux", REQUIRED, List.of("Windows", "Linux")),
                 new JobRequirement("Redes de Computadores", REQUIRED),
                 new JobRequirement("Hardware", REQUIRED),
                 new JobRequirement("Microsoft Office", REQUIRED),
+                new JobRequirement("RPA", REQUIRED),
                 new JobRequirement("UiPath / Automation Anywhere / Blue Prism", REQUIRED),
                 new JobRequirement("Python / VBA / SQL", PREFERRED));
     }

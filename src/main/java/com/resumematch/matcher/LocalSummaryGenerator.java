@@ -22,6 +22,9 @@ public final class LocalSummaryGenerator implements SummaryGenerator {
     public String generate(List<RequirementMatch> requirements, double score, JobExtraction job) {
         String unevaluated = unevaluated(job);
         if (requirements == null || requirements.isEmpty()) {
+            if (job != null && !job.responsibilities().isEmpty()) {
+                return "Somente atividades reconhecidas. A rotina aparece separada e nao gera nota.";
+            }
             return "Nenhum requisito reconhecido na descricao da vaga. "
                     + "O dicionario atual nao cobre os termos desta vaga, entao o score nao foi calculado. "
                     + unevaluated
