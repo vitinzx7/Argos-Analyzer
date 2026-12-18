@@ -250,20 +250,20 @@ no CSV.
 
 ---
 
-## L14 — Negação só é reconhecida em três formas · MITIGADA
+## L14 — Negação só é reconhecida em quatro formas · MITIGADA
 
 A negação do termo (D1) pega a negação logo antes do termo ("sem Docker"), a
-oração em que todos os verbos da lista estão negados ("Nunca utilizei AWS") e,
-desde o bloco de evidência, "sem" ou "não tenho" seguido de experiência,
-conhecimento, vivência ou contato logo antes do termo ("sem experiência em
-Java", "não tenho conhecimento em Docker"). Não é uma janela livre de
-palavras: "Desenvolvi sem ajuda a API Java" continua MATCH. Casos que
-**não** são pegos:
+oração em que todos os verbos da lista estão negados ("Nunca utilizei AWS"),
+"sem" ou "não tenho" seguido de experiência, conhecimento, vivência ou contato
+logo antes do termo ("sem experiência em Java") e, agora, o termo de lista que
+vem depois de um termo negado, separado dele só por vírgula, "e", "ou" e
+conectivos curtos ("Nunca utilizei AWS, GCP ou Azure" nega os três). Não é uma
+janela livre de palavras: "Desenvolvi sem ajuda a API Java" continua MATCH.
+Casos que **não** são pegos:
 
 ```
-"Nunca utilizei AWS, GCP ou Azure."            -> GCP e Azure PARTIAL (outra oração
-                                                  por causa da vírgula)
-"Sem experiência em Java e Docker."            -> Docker continua valendo
+"Nunca utilizei AWS, nem conheço GCP."         -> GCP continua valendo (palavra
+                                                  fora da lista no meio)
 "Ainda estou aprendendo Kubernetes."           -> intenção não é negação
 ```
 

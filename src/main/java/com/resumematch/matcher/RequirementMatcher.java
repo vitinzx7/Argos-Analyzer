@@ -104,14 +104,20 @@ public final class RequirementMatcher {
         TermNegation negation = new TermNegation(text);
         ResumeSections sections = ResumeSections.read(text);
         List<Mention> mentions = new ArrayList<>();
+        TermOccurrence previous = null;
+        boolean previousNegated = false;
         for (TermOccurrence occurrence : dictionary.findIn(text)) {
             if (inEmail[occurrence.start()]) {
+                previous = null;
                 continue;
             }
             Sentence sentence = sentenceFor(occurrence, sentences);
-            if (!negation.negates(occurrence, sentence)) {
+            boolean negated = negation.negates(occurrence, sentence, previous, previousNegated);
+            if (!negated) {
                 mentions.add(new Mention(occurrence, sentence, sections.sectionAt(occurrence.start())));
             }
+            previous = occurrence;
+            previousNegated = negated;
         }
         return mentions;
     }
