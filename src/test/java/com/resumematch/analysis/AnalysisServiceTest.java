@@ -338,4 +338,30 @@ class AnalysisServiceTest {
         assertThat(service.analyze("Utilizei Java.", "Atividades: Java.").score()).isNull();
         assertThat(service.analyze("Utilizei Java.", "Atividades: Java obrigatório.").score()).isEqualTo(100.0);
     }
+
+    @Test
+    void distingueUsoDeProdutoDeAtividadeAdministrativa() {
+        String job = "Responsabilidades: Administrar contas do Microsoft 365. Monitoramento de redes.";
+        AnalysisResult result = service.analyze("Utilizei Word no Microsoft 365. Configurei redes.", job);
+        assertThat(result.responsibilities()).extracting(r -> r.name())
+                .containsExactly("Administração de contas", "Office 365", "Monitoramento", "Redes de Computadores");
+        assertThat(result.responsibilities()).extracting(r -> r.status())
+                .containsExactly(MatchStatus.MISSING, MatchStatus.MATCH, MatchStatus.MISSING, MatchStatus.MATCH);
+        assertThat(service.analyze("Administrei contas no M365.", "Administrar contas do Microsoft 365.")
+                .score()).isEqualTo(100.0);
+    }
+
+    @Test
+    void reconheceRotinasDeSuporte() {
+        String job = "Atividades: Formatação e controle de inventário de máquinas. Documentação técnica."
+                + " Suporte técnico N1/N2. Virtualização.";
+        AnalysisResult result = service.analyze("Formatei computadores. Utilizei VirtualBox."
+                + " Documentação de soluções e procedimentos técnicos.", job);
+        assertThat(result.responsibilities()).extracting(r -> r.name()).containsExactly(
+                "Formatação de máquinas", "Inventário de TI", "Documentação técnica", "Suporte Técnico",
+                "N1", "N2", "Virtualização");
+        assertThat(result.responsibilities().get(2).status()).isEqualTo(MatchStatus.PARTIAL);
+        assertThat(result.responsibilities().getLast().status()).isEqualTo(MatchStatus.MATCH);
+        assertThat(service.analyze("Formatação de texto.", "Formatação de máquinas").score()).isZero();
+    }
 }

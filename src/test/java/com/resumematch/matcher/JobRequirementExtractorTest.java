@@ -190,7 +190,7 @@ class JobRequirementExtractorTest {
         String job = Files.readString(Path.of("src/test/resources/vagas-sinteticas/vaga4_estagio_ti_rpa_formato_linkedin.txt"));
 
         assertThat(extractor.read(job).responsibilities()).extracting(JobRequirement::name)
-                .containsExactly("Help Desk", "RPA");
+                .containsExactly("Help Desk + N1 + N2", "RPA");
         assertThat(extractor.requirements(job)).containsExactly(
                 new JobRequirement("Windows + Linux", REQUIRED, List.of("Windows", "Linux")),
                 new JobRequirement("Redes de Computadores", REQUIRED),
@@ -261,7 +261,7 @@ class JobRequirementExtractorTest {
                 Apoiar contas (Active Directory, Google Workspace / Microsoft 365) nível N1/N2.
                 """);
 
-        assertThat(job.unknownTerms()).containsExactly("Movidesk", "Octadesk", "N1", "N2");
+        assertThat(job.unknownTerms()).containsExactly("Movidesk", "Octadesk");
         assertThat(job.unevaluated()).extracting(UnevaluatedItem::reason)
                 .containsExactly(UnevaluatedItem.Reason.NO_KNOWN_TERM);
     }
@@ -292,9 +292,9 @@ class JobRequirementExtractorTest {
 
         assertThat(extractor.read(job).unevaluated()).contains(
                 new UnevaluatedItem("Estar cursando ensino superior em TI.", JobSection.REQUIREMENTS,
-                        UnevaluatedItem.Reason.EDUCATION),
-                new UnevaluatedItem("Documentar procedimentos técnicos.", JobSection.RESPONSIBILITIES,
-                        UnevaluatedItem.Reason.NO_KNOWN_TERM));
+                        UnevaluatedItem.Reason.EDUCATION));
+        assertThat(extractor.read(job).responsibilities()).extracting(JobRequirement::name)
+                .contains("Documentação técnica");
     }
 
     @Test
