@@ -232,7 +232,7 @@ class AnalysisServiceTest {
         List<AnalysisResult> logged = new ArrayList<>();
         AnalysisService loggedService = service((result, jobText) -> logged.add(result));
 
-        loggedService.analyze("Victor | Desenvolvedor Java | ana@email.com", "Java");
+        loggedService.analyze("Ana | Desenvolvedor Java | ana@email.com", "Java");
 
         assertThat(logged.getFirst().requirements().getFirst().evidence())
                 .contains("[email]")

@@ -8,8 +8,8 @@ class PersonalDataTest {
 
     @Test
     void mascaraEmail() {
-        assertThat(PersonalData.mask("Victor | Desenvolvedor Java | ana@email.com"))
-                .isEqualTo("Victor | Desenvolvedor Java | [email]");
+        assertThat(PersonalData.mask("Ana | Desenvolvedor Java | ana@email.com"))
+                .isEqualTo("Ana | Desenvolvedor Java | [email]");
         assertThat(PersonalData.mask("contato: nome.sobrenome+cv@empresa.com.br"))
                 .isEqualTo("contato: [email]");
     }

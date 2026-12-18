@@ -187,8 +187,8 @@ class JobRequirementExtractorTest {
     }
 
     @Test
-    void leParentesesDeVagaCopiadaDoLinkedin() throws IOException {
-        String job = Files.readString(Path.of("src/test/resources/vagas/vaga1_estagioTI.txt"));
+    void leParentesesDeVagaNoFormatoDoLinkedin() throws IOException {
+        String job = Files.readString(Path.of("src/test/resources/vagas-sinteticas/vaga4_estagio_ti_rpa_formato_linkedin.txt"));
 
         assertThat(extractor.requirements(job)).containsExactly(
                 new JobRequirement("Help Desk", REQUIRED),
@@ -202,8 +202,8 @@ class JobRequirementExtractorTest {
     }
 
     @Test
-    void leSecoesDeVagaCopiadaDoLinkedin() throws IOException {
-        String job = Files.readString(Path.of("src/test/resources/vagas/vaga3_suport.txt"));
+    void leSecoesDeVagaNoFormatoDoLinkedin() throws IOException {
+        String job = Files.readString(Path.of("src/test/resources/vagas-sinteticas/vaga5_estagio_suporte_formato_linkedin.txt"));
 
         assertThat(extractor.requirements(job)).containsExactly(
                 new JobRequirement("ITIL", PREFERRED),

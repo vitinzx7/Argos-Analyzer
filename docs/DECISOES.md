@@ -151,7 +151,7 @@ primeiro, com limite de palavra. Preservar `C#`, `C++`, `.NET` e `Node.js`, que
 morrem se a normalização remover pontuação.
 
 Precisa cobrir termos de suporte, infraestrutura, office e RPA, e não apenas
-stack de desenvolvimento — as duas vagas reais são de suporte.
+stack de desenvolvimento — as duas vagas de referência são de suporte.
 
 Ampliação para vagas de suporte, infraestrutura e segurança, a partir dos
 nomes que a lista "não avaliado" (D15) mostrou numa vaga real de estágio em

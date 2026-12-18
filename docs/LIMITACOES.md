@@ -57,7 +57,7 @@ outra pessoa ou de outro template.
 
 ## L4 — Cobertura incompleta contra texto real · ABERTA
 
-Nenhuma das duas vagas reais pede Java, Spring, Docker, PostgreSQL ou cloud.
+Nenhuma das duas vagas de referência (`vaga4` e `vaga5`) pede Java, Spring, Docker, PostgreSQL ou cloud.
 Todo o lado de desenvolvimento do currículo fica sem exercício contra texto
 real e ruidoso. Os aliases `Postgres`/`JS`/`k8s` e o par Docker/React só são
 exercitados pelas vagas sintéticas, que são limpas e previsíveis.
@@ -78,7 +78,7 @@ júnior ou estágio.
 
 ## L5 — Denominador pequeno torna o score frágil · ABERTA
 
-A vaga real de suporte produz apenas **3** requisitos reconhecidos. Com 3
+A vaga de suporte no formato do LinkedIn (`vaga5`) produz apenas **3** requisitos reconhecidos. Com 3
 requisitos, cada decisão vale 33,3 pontos e um único erro de classificação
 desloca o score de 100 para 67. O score dessa vaga terá pouca resolução e alta
 variância.
