@@ -274,8 +274,7 @@ class JobRequirementExtractorTest {
                 """);
 
         assertThat(job.requirements()).containsExactly(
-                new JobRequirement("Jira / Zendesk / GLPI", PREFERRED),
-                new JobRequirement("PowerShell / Bash", PREFERRED));
+                new JobRequirement("Jira / Zendesk / GLPI / PowerShell / Bash", PREFERRED));
         assertThat(job.unknownTerms()).isEmpty();
         assertThat(job.unevaluated()).isEmpty();
     }
