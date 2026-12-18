@@ -57,7 +57,7 @@ outra pessoa ou de outro template.
 
 ## L4 — Cobertura incompleta contra texto real · ABERTA
 
-Nenhuma das duas vagas reais pede Java, Spring, Docker, PostgreSQL ou cloud.
+Nenhuma das duas vagas de referência (`vaga4` e `vaga5`) pede Java, Spring, Docker, PostgreSQL ou cloud.
 Todo o lado de desenvolvimento do currículo fica sem exercício contra texto
 real e ruidoso. Os aliases `Postgres`/`JS`/`k8s` e o par Docker/React só são
 exercitados pelas vagas sintéticas, que são limpas e previsíveis.
@@ -78,7 +78,7 @@ júnior ou estágio.
 
 ## L5 — Denominador pequeno torna o score frágil · ABERTA
 
-A vaga real da Veirano produz apenas **3** requisitos reconhecidos. Com 3
+A vaga de suporte no formato do LinkedIn (`vaga5`) produz apenas **3** requisitos reconhecidos. Com 3
 requisitos, cada decisão vale 33,3 pontos e um único erro de classificação
 desloca o score de 100 para 67. O score dessa vaga terá pouca resolução e alta
 variância.
@@ -421,6 +421,17 @@ Ligado à L23: o cargo faz parte do texto analisado, então o que estiver no
 título também vira requisito. No teste manual do bloco, "Analista/Desenvolvedor
 Java (Web e Back-end)" fez Back-end aparecer como obrigatório faltando, embora
 os requisitos da vaga fossem só Java, Spring Boot, SQL e Git.
+
+## L26 — Leitura do PDF tem teto de memória e de páginas, mas não de tempo · MITIGADA
+
+O PDF chega de fora e um arquivo pequeno pode inflar muito ao ser
+descompactado. A leitura agora tem dois tetos: 64 MB de memória para os streams
+do PDFBox e no máximo 10 páginas. Passou disso, a análise para com erro 422.
+
+Continua sem limite de tempo: um PDF montado para travar o parser ainda segura
+a requisição até terminar. Para uso público, a leitura deveria rodar com prazo
+(ou num processo separado) e o servidor deveria limitar quantas análises rodam
+ao mesmo tempo.
 
 ---
 

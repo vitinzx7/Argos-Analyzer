@@ -62,7 +62,7 @@ public class AnalysisConfiguration {
     @Bean
     public AnalysisCsvLogger analysisCsvLogger(
             @Value("${resumematch.csv.path:analises.csv}") String path,
-            @Value("${resumematch.csv.enabled:true}") boolean enabled) {
+            @Value("${resumematch.csv.enabled:false}") boolean enabled) {
         return new AnalysisCsvLogger(Path.of(path), enabled);
     }
 

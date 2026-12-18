@@ -113,10 +113,10 @@ class SentenceSplitterTest {
 
     @Test
     void linhaDeContatoNaoSeJuntaComOutras() {
-        assertThat(sentences("Victor Douglas\nEstudante de TI | Redes\nvictor@email.com"))
-                .containsExactly("Victor Douglas", "Estudante de TI | Redes", "victor@email.com");
-        assertThat(sentences("Victor Douglas\n(61) 99999-9999\nBrasilia"))
-                .containsExactly("Victor Douglas", "(61) 99999-9999", "Brasilia");
+        assertThat(sentences("Ana Clara\nEstudante de TI | Redes\nana@email.com"))
+                .containsExactly("Ana Clara", "Estudante de TI | Redes", "ana@email.com");
+        assertThat(sentences("Ana Clara\n(61) 99999-9999\nBrasilia"))
+                .containsExactly("Ana Clara", "(61) 99999-9999", "Brasilia");
     }
 
     @Test
@@ -137,8 +137,8 @@ class SentenceSplitterTest {
 
     @Test
     void nomeDePessoaNaoSeJuntaAoTitulo() {
-        assertThat(sentences("Victor Douglas Sant'Anna Dideus\nEstudante de TI | Suporte Técnico, Infraestrutura e Redes"))
-                .containsExactly("Victor Douglas Sant'Anna Dideus",
+        assertThat(sentences("Ana Clara Sant'Anna Ribeiro\nEstudante de TI | Suporte Técnico, Infraestrutura e Redes"))
+                .containsExactly("Ana Clara Sant'Anna Ribeiro",
                         "Estudante de TI | Suporte Técnico, Infraestrutura e Redes");
         assertThat(sentences("Desenvolvi uma API em\nJava com Spring Boot."))
                 .containsExactly("Desenvolvi uma API em Java com Spring Boot.");
