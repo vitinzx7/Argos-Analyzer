@@ -395,4 +395,18 @@ class RequirementMatcherTest {
         assertThat(match("Desenvolvi uma API em Java.", "Azure / AWS / GCP").getFirst().status())
                 .isEqualTo(MatchStatus.MISSING);
     }
+
+    @Test
+    void separaPlanosDeUsoReal() {
+        assertThat(match("Desenvolvi uma API em Java, tenho interesse em aprender Linux e Docker.",
+                "Java", "Linux", "Docker")).extracting(RequirementMatch::status)
+                .containsExactly(MatchStatus.MATCH, MatchStatus.MISSING, MatchStatus.MISSING);
+        assertThat(match("Pretendo estudar Linux, mas utilizei Java com PostgreSQL.",
+                "Linux", "Java", "PostgreSQL")).extracting(RequirementMatch::status)
+                .containsExactly(MatchStatus.MISSING, MatchStatus.MATCH, MatchStatus.MATCH);
+        assertThat(match("Quero aprender Java e nunca utilizei Linux.", "Java", "Linux"))
+                .extracting(RequirementMatch::status).containsOnly(MatchStatus.MISSING);
+        assertThat(match("Utilizei Java, tenho conhecimentos de Linux.", "Linux").getFirst().status())
+                .isEqualTo(MatchStatus.PARTIAL);
+    }
 }
