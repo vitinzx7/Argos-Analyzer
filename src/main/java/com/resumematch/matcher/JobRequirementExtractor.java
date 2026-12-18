@@ -94,6 +94,8 @@ public final class JobRequirementExtractor {
         }
         List<TermOccurrence> occurrences = dictionary.findIn(jobText);
         List<Item> items = new ArrayList<>();
+        List<Item> routines = new ArrayList<>();
+        List<Item> introduction = new ArrayList<>();
         Set<UnevaluatedItem> unevaluated = new LinkedHashSet<>();
         Map<String, String> unknownTerms = new LinkedHashMap<>();
         int next = 0;
@@ -120,7 +122,13 @@ public final class JobRequirementExtractor {
                 continue;
             }
             if (!inside.isEmpty()) {
-                addSegment(jobText, segment, inside, items);
+                if (segment.priority() == RequirementPriority.RESPONSIBILITY) {
+                    addSegment(jobText, segment, inside, routines);
+                } else if (segment.section() == JobSection.GENERAL && !JobSegments.explicitPriority(normalized)) {
+                    addSegment(jobText, segment, inside, introduction);
+                } else {
+                    addSegment(jobText, segment, inside, items);
+                }
             }
             if (listed) {
                 if (inside.isEmpty()) {
@@ -131,9 +139,19 @@ public final class JobRequirementExtractor {
                 UnknownTerms.collect(jobText, segment.start(), segment.end(), inside, unknownTerms);
             }
         }
+        // Uma mencao no resumo nao transforma a rotina ou o diferencial em obrigacao.
+        Set<String> listedTerms = new HashSet<>();
+        routines.forEach(item -> listedTerms.addAll(item.technologies()));
+        items.forEach(item -> listedTerms.addAll(item.technologies()));
+        for (Item item : introduction) {
+            if (item.technologies().stream().noneMatch(listedTerms::contains)) {
+                items.add(item);
+            }
+        }
+        items.sort(Comparator.comparingInt(Item::position));
         return new JobExtraction(requirements(items),
                 unevaluated.stream().limit(MAX_UNEVALUATED).toList(),
-                List.copyOf(unknownTerms.values()));
+                List.copyOf(unknownTerms.values()), requirements(routines));
     }
 
     private void addSegment(String jobText, JobSegments.Segment segment,

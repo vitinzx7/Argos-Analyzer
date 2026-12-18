@@ -147,6 +147,10 @@ final class JobSegments {
         return new Segment(start, end, section, priority(section, normalized));
     }
 
+    static boolean explicitPriority(String normalized) {
+        return REQUIRED_CUE.matcher(normalized).find() || PREFERRED_CUE.matcher(normalized).find();
+    }
+
     private static RequirementPriority priority(JobSection section, String normalized) {
         if (REQUIRED_CUE.matcher(normalized).find()) {
             return RequirementPriority.REQUIRED;
@@ -154,7 +158,8 @@ final class JobSegments {
         if (section == JobSection.PREFERRED || PREFERRED_CUE.matcher(normalized).find()) {
             return RequirementPriority.PREFERRED;
         }
-        return RequirementPriority.REQUIRED;
+        return section == JobSection.RESPONSIBILITIES
+                ? RequirementPriority.RESPONSIBILITY : RequirementPriority.REQUIRED;
     }
 
     /**

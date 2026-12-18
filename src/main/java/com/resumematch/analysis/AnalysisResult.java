@@ -27,10 +27,12 @@ import com.resumematch.pdf.HiddenTextReport;
  */
 public record AnalysisResult(Double score, List<RequirementMatch> requirements, String summary,
         List<UnevaluatedItem> unevaluated, List<String> unknownTerms, HiddenTextReport pdfCheck,
-        ImprovementSimulation improvement, PreviousAnalysis previous) {
+        ImprovementSimulation improvement, PreviousAnalysis previous,
+        List<RequirementMatch> responsibilities) {
 
     public AnalysisResult {
         requirements = List.copyOf(requirements);
+        responsibilities = List.copyOf(responsibilities);
         unevaluated = unevaluated == null ? List.of() : List.copyOf(unevaluated);
         unknownTerms = unknownTerms == null ? List.of() : List.copyOf(unknownTerms);
         improvement = improvement == null ? ImprovementSimulation.EMPTY : improvement;
@@ -39,7 +41,7 @@ public record AnalysisResult(Double score, List<RequirementMatch> requirements, 
     public AnalysisResult(Double score, List<RequirementMatch> requirements, String summary,
             List<UnevaluatedItem> unevaluated, List<String> unknownTerms, HiddenTextReport pdfCheck,
             ImprovementSimulation improvement) {
-        this(score, requirements, summary, unevaluated, unknownTerms, pdfCheck, improvement, null);
+        this(score, requirements, summary, unevaluated, unknownTerms, pdfCheck, improvement, null, List.of());
     }
 
     public AnalysisResult(Double score, List<RequirementMatch> requirements, String summary,

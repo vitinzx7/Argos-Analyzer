@@ -123,7 +123,7 @@ class AnalysisServiceTest {
         assertThat(result.unevaluated()).extracting(r -> r.text())
                 .containsExactly("Inglês técnico.", "Ferramentas como Movidesk.");
         assertThat(result.unknownTerms()).containsExactly("Movidesk");
-        assertThat(result.summary()).contains("2 trecho(s) de requisito da vaga nao foram avaliados");
+        assertThat(result.summary()).contains("2 trecho(s) fora da cobertura tecnica");
     }
 
     @Test
@@ -324,5 +324,44 @@ class AnalysisServiceTest {
         assertThat(service.analyze("Configurei DNS.", job).score()).isEqualTo(50.0);
         assertThat(service.analyze("Redes", "Requisitos: Redes.\nDiferenciais: protocolos (DNS, DHCP).")
                 .requirements()).hasSize(2);
+    }
+
+    @Test
+    void rotinaNaoEntraNoScoreNemNaSimulacao() {
+        String job = "Sobre a vaga\nContato com suporte técnico.\nResponsabilidades: Suporte técnico e AWS."
+                + "\nRequisitos: Java.\nDiferenciais: AWS.";
+        AnalysisResult result = service.analyze("Utilizei Java.", job);
+        assertThat(result.score()).isEqualTo(66.7);
+        assertThat(result.responsibilities()).extracting(r -> r.name()).containsExactly("Suporte Técnico", "AWS");
+        assertThat(result.requirements()).extracting(r -> r.name()).containsExactly("Java", "AWS");
+        assertThat(result.improvement().gaps()).extracting(g -> g.requirement()).containsExactly("AWS");
+        assertThat(service.analyze("Utilizei Java.", "Atividades: Java.").score()).isNull();
+        assertThat(service.analyze("Utilizei Java.", "Atividades: Java obrigatório.").score()).isEqualTo(100.0);
+    }
+
+    @Test
+    void distingueUsoDeProdutoDeAtividadeAdministrativa() {
+        String job = "Responsabilidades: Administrar contas do Microsoft 365. Monitoramento de redes.";
+        AnalysisResult result = service.analyze("Utilizei Word no Microsoft 365. Configurei redes.", job);
+        assertThat(result.responsibilities()).extracting(r -> r.name())
+                .containsExactly("Administração de contas", "Office 365", "Monitoramento", "Redes de Computadores");
+        assertThat(result.responsibilities()).extracting(r -> r.status())
+                .containsExactly(MatchStatus.MISSING, MatchStatus.MATCH, MatchStatus.MISSING, MatchStatus.MATCH);
+        assertThat(service.analyze("Administrei contas no M365.", "Administrar contas do Microsoft 365.")
+                .score()).isEqualTo(100.0);
+    }
+
+    @Test
+    void reconheceRotinasDeSuporte() {
+        String job = "Atividades: Formatação e controle de inventário de máquinas. Documentação técnica."
+                + " Suporte técnico N1/N2. Virtualização.";
+        AnalysisResult result = service.analyze("Formatei computadores. Utilizei VirtualBox."
+                + " Documentação de soluções e procedimentos técnicos.", job);
+        assertThat(result.responsibilities()).extracting(r -> r.name()).containsExactly(
+                "Formatação de máquinas", "Inventário de TI", "Documentação técnica", "Suporte Técnico",
+                "N1", "N2", "Virtualização");
+        assertThat(result.responsibilities().get(2).status()).isEqualTo(MatchStatus.PARTIAL);
+        assertThat(result.responsibilities().getLast().status()).isEqualTo(MatchStatus.MATCH);
+        assertThat(service.analyze("Formatação de texto.", "Formatação de máquinas").score()).isZero();
     }
 }

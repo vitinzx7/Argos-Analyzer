@@ -3,12 +3,13 @@ package com.resumematch.matcher;
 /**
  * Peso do requisito no score.
  *
- * Os dois valores sao um ponto de partida, nao uma medida: precisam ser
+ * Os pesos sao um ponto de partida, nao uma medida: precisam ser
  * calibrados com decisoes marcadas como certas ou erradas.
  */
 public enum RequirementPriority {
     REQUIRED(1.0),
-    PREFERRED(0.5);
+    PREFERRED(0.5),
+    RESPONSIBILITY(0.0);
 
     private final double weight;
 
@@ -21,6 +22,6 @@ public enum RequirementPriority {
     }
 
     static RequirementPriority highest(RequirementPriority a, RequirementPriority b) {
-        return a == REQUIRED || b == REQUIRED ? REQUIRED : PREFERRED;
+        return a.weight() >= b.weight() ? a : b;
     }
 }
