@@ -100,6 +100,7 @@ public final class RequirementMatcher {
      * termo dentro de e-mail e o termo negado.
      */
     private List<Mention> mentions(String text, List<Sentence> sentences) {
+        List<Sentence> clauses = EvidenceClauses.split(text, sentences);
         boolean[] inEmail = PersonalData.emailPositions(text);
         TermNegation negation = new TermNegation(text);
         ResumeSections sections = ResumeSections.read(text);
@@ -111,7 +112,11 @@ public final class RequirementMatcher {
                 previous = null;
                 continue;
             }
-            Sentence sentence = sentenceFor(occurrence, sentences);
+            Sentence sentence = sentenceFor(occurrence, clauses);
+            if (sentence == null && !sentences.isEmpty()) {
+                previous = null;
+                continue;
+            }
             boolean negated = negation.negates(occurrence, sentence, previous, previousNegated);
             if (!negated) {
                 mentions.add(new Mention(occurrence, sentence, sections.sectionAt(occurrence.start())));
@@ -176,9 +181,7 @@ public final class RequirementMatcher {
     }
 
     /**
-     * As frases do SentenceSplitter vem em ordem e sem sobreposicao, entao a
-     * busca e binaria. A varredura linear fica so para uma lista fora desse
-     * formato.
+     * Os intervalos sao ordenados. Lacunas podem corresponder a planos futuros.
      */
     private Sentence sentenceFor(TermOccurrence occurrence, List<Sentence> sentences) {
         int low = 0;
@@ -194,15 +197,8 @@ public final class RequirementMatcher {
                 return sentence;
             }
         }
-        for (Sentence sentence : sentences) {
-            if (occurrence.start() >= sentence.start() && occurrence.start() < sentence.end()) {
-                return sentence;
-            }
-        }
-        for (Sentence sentence : sentences) {
-            if (occurrence.start() < sentence.end() && occurrence.end() > sentence.start()) {
-                return sentence;
-            }
+        if (low < sentences.size() && occurrence.end() > sentences.get(low).start()) {
+            return sentences.get(low);
         }
         return null;
     }
