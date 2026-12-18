@@ -21,6 +21,13 @@ import com.resumematch.dictionary.TextNormalizer;
  *   contato logo antes do termo: "sem experiencia em Java", "nao tenho
  *   conhecimento em Docker".
  *
+ * Termo de lista herda a negacao do termo anterior quando entre os dois so ha
+ * virgula, ponto e virgula, barra e conectivos ("e", "ou", "nem", artigos e
+ * preposicoes curtas): em "Nunca utilizei AWS, GCP ou Azure" os tres ficam
+ * negados, e em "Sem experiencia em Java e Docker" os dois. Qualquer outra
+ * palavra no meio quebra a heranca: "Nunca utilizei AWS, mas configurei Azure"
+ * mantem Azure.
+ *
  * Nao ha janela livre de N palavras: "Desenvolvi sem ajuda a API Java"
  * continua valendo. Cada oracao e avaliada uma vez so por texto.
  */
@@ -28,6 +35,8 @@ final class TermNegation {
 
     private static final Set<String> NEGATIONS = Set.of("sem", "nao", "nunca", "jamais");
     private static final Set<String> ARTICLES = Set.of("o", "a", "os", "as");
+    private static final Set<String> LIST_CONNECTORS = Set.of("e", "ou", "nem", "tambem",
+            "o", "a", "os", "as", "com", "em", "de", "do", "da", "dos", "das", "no", "na", "nos", "nas");
     private static final int EXPERIENCE_WINDOW = 80;
     private static final Pattern NEGATED_EXPERIENCE = Pattern.compile(
             "(?:^|\\s)(?:sem|nao tenho|nao possuo|nao tive|nunca tive|ainda nao tenho)"
@@ -47,6 +56,48 @@ final class TermNegation {
     }
 
     boolean negates(TermOccurrence occurrence, Sentence sentence) {
+        return negates(occurrence, sentence, null, false);
+    }
+
+    /**
+     * Como {@link #negates(TermOccurrence, Sentence)}, mas tambem herda a
+     * negacao de {@code previous}, o termo anterior do texto, quando os dois
+     * formam uma lista.
+     */
+    boolean negates(TermOccurrence occurrence, Sentence sentence,
+            TermOccurrence previous, boolean previousNegated) {
+        if (previousNegated && previous != null && sameList(previous, occurrence, sentence)) {
+            return true;
+        }
+        return negatesDirectly(occurrence, sentence);
+    }
+
+    private boolean sameList(TermOccurrence previous, TermOccurrence occurrence, Sentence sentence) {
+        if (sentence != null && previous.start() < sentence.start()) {
+            return false;
+        }
+        String gap = text.substring(previous.end(), occurrence.start());
+        StringBuilder word = new StringBuilder();
+        for (int i = 0; i <= gap.length(); i++) {
+            char c = i < gap.length() ? gap.charAt(i) : ' ';
+            if (isWordChar(c)) {
+                word.append(c);
+                continue;
+            }
+            if (!word.isEmpty()) {
+                if (!LIST_CONNECTORS.contains(TextNormalizer.normalize(word.toString()))) {
+                    return false;
+                }
+                word.setLength(0);
+            }
+            if (!Character.isWhitespace(c) && c != ',' && c != ';' && c != '/') {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean negatesDirectly(TermOccurrence occurrence, Sentence sentence) {
         int from = sentence != null ? sentence.start() : 0;
         int to = sentence != null ? sentence.end() : text.length();
         int clauseStart = Math.max(from, previousSeparator(occurrence.start()) + 1);

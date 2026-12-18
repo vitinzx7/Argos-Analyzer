@@ -10,7 +10,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import com.resumematch.matcher.AnalysisResult;
+import com.resumematch.analysis.AnalysisResult;
 import com.resumematch.matcher.MatchStatus;
 import com.resumematch.matcher.PreviousAnalysis;
 import com.resumematch.matcher.RequirementMatch;

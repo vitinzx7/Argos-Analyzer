@@ -19,7 +19,7 @@ import org.apache.pdfbox.pdmodel.graphics.state.RenderingMode;
 import org.junit.jupiter.api.Test;
 
 import com.resumematch.dictionary.TechnologyDictionary;
-import com.resumematch.matcher.AnalysisResult;
+import com.resumematch.matcher.ImprovementSimulator;
 import com.resumematch.matcher.JobRequirementExtractor;
 import com.resumematch.matcher.LocalSummaryGenerator;
 import com.resumematch.matcher.MatchStatus;
@@ -43,7 +43,9 @@ class AnalysisServiceTest {
                 new RequirementMatcher(dictionary),
                 new ScoreCalculator(),
                 new LocalSummaryGenerator(),
-                log);
+                new ImprovementSimulator(new RequirementMatcher(dictionary), new ScoreCalculator()),
+                log,
+                JobHistory.NONE);
     }
 
     @Test
@@ -217,6 +219,7 @@ class AnalysisServiceTest {
                 new JobRequirementExtractor(new TechnologyDictionary()),
                 new RequirementMatcher(new TechnologyDictionary()),
                 new ScoreCalculator(), new LocalSummaryGenerator(),
+                new ImprovementSimulator(new RequirementMatcher(new TechnologyDictionary()), new ScoreCalculator()),
                 (result, jobText) -> saved.add(jobText),
                 jobText -> saved.contains(jobText) ? new PreviousAnalysis(1, "2026-11-28 10:00:00", 50.0) : null);
 

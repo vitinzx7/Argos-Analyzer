@@ -294,6 +294,25 @@ class RequirementMatcherTest {
     }
 
     @Test
+    void negacaoValeParaALista() {
+        assertThat(match("Nunca utilizei AWS, GCP ou Azure.", "AWS", "GCP", "Azure"))
+                .extracting(RequirementMatch::status)
+                .containsOnly(MatchStatus.MISSING);
+        assertThat(match("Sem experiência em Java e Docker.", "Java", "Docker"))
+                .extracting(RequirementMatch::status)
+                .containsOnly(MatchStatus.MISSING);
+        assertThat(match("Desenvolvi uma API em Java, sem Docker, Kubernetes.", "Java", "Docker", "Kubernetes"))
+                .extracting(RequirementMatch::status)
+                .containsExactly(MatchStatus.MATCH, MatchStatus.MISSING, MatchStatus.MISSING);
+    }
+
+    @Test
+    void negacaoDaListaNaoPassaDaFrase() {
+        assertThat(match("Nunca utilizei AWS. Docker e Kubernetes no dia a dia.", "Docker")
+                .getFirst().status()).isNotEqualTo(MatchStatus.MISSING);
+    }
+
+    @Test
     void negacaoValeSoNaPropriaOracao() {
         List<RequirementMatch> result = match(
                 "Nunca utilizei AWS, mas configurei Azure.", "AWS", "Azure");

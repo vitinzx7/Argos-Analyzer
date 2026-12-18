@@ -1,11 +1,18 @@
-package com.resumematch.matcher;
+package com.resumematch.analysis;
 
 import java.util.List;
 
+import com.resumematch.matcher.ImprovementSimulation;
+import com.resumematch.matcher.PreviousAnalysis;
+import com.resumematch.matcher.RequirementMatch;
+import com.resumematch.matcher.UnevaluatedItem;
 import com.resumematch.pdf.HiddenTextReport;
 
 /**
  * Resultado da analise.
+ *
+ * Fica no pacote de analise, e nao no matcher, porque junta o que veio do
+ * matcher com o que veio da leitura do PDF.
  *
  * @param score nota de 0 a 100, ou null quando nenhum requisito da vaga foi
  *        reconhecido e, portanto, nao ha nota a calcular
