@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.io.InputStream;
 
 import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.io.MemoryUsageSetting;
 import org.apache.pdfbox.io.RandomAccessReadBuffer;
 import org.apache.pdfbox.pdmodel.PDDocument;
 
@@ -16,6 +17,11 @@ import org.apache.pdfbox.pdmodel.PDDocument;
  * texto (OCR), em que quase todo o texto e invisivel por cima da imagem; ali
  * nada e tirado. Texto branco, minusculo ou fora da pagina entra na analise e
  * so gera aviso, porque pode ser legitimo.
+ *
+ * O upload vem de fora, entao a leitura tem teto: o PDFBox so pode usar
+ * {@link #MAX_MEMORY_BYTES} de memoria para os streams descompactados (um PDF
+ * de poucos KB pode inflar para GB) e o curriculo pode ter no maximo
+ * {@link #MAX_PAGES} paginas. Passou disso, a analise para com erro.
  */
 public class PdfTextExtractor {
 
@@ -24,8 +30,14 @@ public class PdfTextExtractor {
     /** Fracao de texto invisivel a partir da qual o PDF e tratado como escaneado. */
     static final double SCANNED_LAYER = 0.9;
 
+    /** Curriculo tem poucas paginas; mais que isso nao e curriculo. */
+    static final int MAX_PAGES = 10;
+
+    /** Teto de memoria para o PDFBox guardar streams durante a leitura. */
+    static final long MAX_MEMORY_BYTES = 64L * 1024 * 1024;
+
     public String extract(File file) {
-        try (PDDocument document = Loader.loadPDF(file)) {
+        try (PDDocument document = Loader.loadPDF(file, limitedMemory())) {
             return read(document, file.getName()).text();
         } catch (IOException e) {
             throw new PdfExtractionException("Nao foi possivel abrir o PDF: " + file.getName(), e);
@@ -37,14 +49,23 @@ public class PdfTextExtractor {
     }
 
     public PdfText extractChecked(InputStream input, String origin) {
-        try (PDDocument document = Loader.loadPDF(new RandomAccessReadBuffer(input))) {
+        try (PDDocument document = Loader.loadPDF(new RandomAccessReadBuffer(input), limitedMemory())) {
             return read(document, origin);
         } catch (IOException e) {
             throw new PdfExtractionException("Nao foi possivel abrir o PDF: " + origin, e);
         }
     }
 
+    private static org.apache.pdfbox.io.RandomAccessStreamCache.StreamCacheCreateFunction limitedMemory() {
+        return MemoryUsageSetting.setupMainMemoryOnly(MAX_MEMORY_BYTES).streamCache;
+    }
+
     private PdfText read(PDDocument document, String origin) throws IOException {
+        int pages = document.getNumberOfPages();
+        if (pages > MAX_PAGES) {
+            throw new PdfExtractionException(
+                    origin + " tem " + pages + " paginas, o maximo aceito e " + MAX_PAGES + ".");
+        }
         VisibilityTextStripper all = new VisibilityTextStripper(false);
         String text = all.getText(document).strip();
         int total = all.visibleChars() + all.invisibleChars();

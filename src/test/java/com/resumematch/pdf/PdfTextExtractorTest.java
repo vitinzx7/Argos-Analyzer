@@ -44,6 +44,21 @@ class PdfTextExtractorTest {
                 .hasMessageContaining("caracteres");
     }
 
+    @Test
+    void recusaPdfComPaginasDemais(@TempDir Path tempDir) throws IOException {
+        Path target = tempDir.resolve("longo.pdf");
+        try (PDDocument document = new PDDocument()) {
+            for (int i = 0; i <= PdfTextExtractor.MAX_PAGES; i++) {
+                document.addPage(new PDPage());
+            }
+            document.save(target.toFile());
+        }
+
+        assertThatThrownBy(() -> extractor.extract(target.toFile()))
+                .isInstanceOf(PdfExtractionException.class)
+                .hasMessageContaining("paginas");
+    }
+
     private Optional<File> anyResume() {
         if (!Files.isDirectory(CURRICULOS)) {
             return Optional.empty();

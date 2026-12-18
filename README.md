@@ -153,7 +153,8 @@ explícito no currículo".
 
 ## Registro em CSV
 
-Cada análise concluída grava uma linha por requisito em `analises.csv`:
+O registro vem **desligado**. Ligado, cada análise concluída grava uma linha
+por requisito em `analises.csv`:
 
 ```csv
 data,requisito,status,evidencia
@@ -164,10 +165,11 @@ O arquivo é local, está no `.gitignore` e pode conter trechos do currículo.
 E-mail e telefone saem mascarados como `[email]` e `[telefone]`, e um campo que
 comece com `=`, `+`, `-` ou `@` recebe um apóstrofo para não virar fórmula na
 planilha.
-Para desligar o registro ou mudar o caminho:
+Por guardar trecho de currículo de quem usa, só ligue quando o currículo for
+seu (uso local):
 
 ```properties
-resumematch.csv.enabled=false
+resumematch.csv.enabled=true
 resumematch.csv.path=/caminho/analises.csv
 ```
 
