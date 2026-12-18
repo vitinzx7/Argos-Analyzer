@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Pattern;
 
 /**
  * Tecnologias conhecidas e seus apelidos.
@@ -16,6 +17,11 @@ import java.util.TreeSet;
  * bloco 5, e nao tentar prever tudo agora.
  */
 public class TechnologyDictionary {
+
+    private static final Pattern SECOND_LEVEL = Pattern.compile(
+            "\\bsuporte nivel 1 e (2)\\b");
+    private static final Pattern MACHINE_FORMAT = Pattern.compile(
+            "\\bformatacao\\b(?=\\s+e\\s+(?:controle de )?inventario de (?:maquinas|computadores|equipamentos)\\b)");
 
     private final Map<String, List<String>> technologies;
     private final List<SearchForm> formsLongestFirst;
@@ -67,6 +73,21 @@ public class TechnologyDictionary {
                             originalStart, originalEnd));
                 }
                 from = start + 1;
+            }
+        }
+        var levels = SECOND_LEVEL.matcher(haystack);
+        while (technologies.containsKey("N2") && levels.find()) {
+            int start = normalized.originalStart(levels.start(1));
+            int end = normalized.originalEnd(levels.end(1));
+            found.add(new TermOccurrence("N2", text.substring(start, end), start, end));
+        }
+        // "Formatacao e controle de inventario de maquinas" compartilha o objeto.
+        var formatting = MACHINE_FORMAT.matcher(haystack);
+        while (formatting.find()) {
+            int start = normalized.originalStart(formatting.start());
+            int end = normalized.originalEnd(formatting.end());
+            if (technologies.containsKey("Formatação de máquinas") && isFree(consumed, formatting.start(), formatting.end())) {
+                found.add(new TermOccurrence("Formatação de máquinas", text.substring(start, end), start, end));
             }
         }
         found.sort(Comparator.comparingInt(TermOccurrence::start));
@@ -196,10 +217,28 @@ public class TechnologyDictionary {
         map.put("Arquitetura de Computadores", List.of());
 
         map.put("Microsoft Office", List.of("pacote office", "ms office"));
-        map.put("Office 365", List.of("o365", "microsoft 365", "pacote office 365"));
+        map.put("Office 365", List.of("m365", "o365", "microsoft 365", "pacote office 365"));
         map.put("Excel", List.of());
         map.put("Power BI", List.of("powerbi"));
 
+        map.put("N1", List.of("suporte nivel 1", "suporte de primeiro nivel"));
+        map.put("N2", List.of("suporte nivel 2", "suporte de segundo nivel"));
+        map.put("N3", List.of("suporte nivel 3", "suporte de terceiro nivel"));
+        map.put("Documentação técnica", List.of("documentar procedimentos tecnicos",
+                "documentei procedimentos tecnicos", "documentacao de procedimentos tecnicos",
+                "documentacao de solucoes e procedimentos tecnicos", "documentei procedimentos de ti"));
+        map.put("Formatação de máquinas", List.of("formatacao de computadores", "formatei computadores",
+                "formatei maquinas", "formatacao de notebooks", "formatei notebooks"));
+        map.put("Inventário de TI", List.of("inventario de maquinas", "inventario de equipamentos",
+                "inventario de computadores", "inventario de ativos de ti", "gestao de ativos de ti",
+                "inventariei maquinas", "inventariei computadores"));
+        map.put("Manutenção preventiva", List.of("manutencao preventiva de equipamentos"));
+        map.put("Manutenção corretiva", List.of("manutencao corretiva de equipamentos"));
+        map.put("Administração de contas", List.of("administracao basica de contas", "gestao de contas",
+                "administrar contas", "administrei contas", "gerenciei contas", "gerenciar contas",
+                "criei contas de usuarios", "administracao de usuarios"));
+        map.put("Monitoramento", List.of("monitorei", "monitorar", "monitoracao"));
+        map.put("Virtualização", List.of("virtualizei"));
         map.put("Help Desk", List.of("helpdesk"));
         map.put("Service Desk", List.of("servicedesk"));
         map.put("ITIL", List.of("itil foundation"));
