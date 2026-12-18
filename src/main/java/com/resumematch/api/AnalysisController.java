@@ -16,7 +16,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.resumematch.analysis.AnalysisException;
 import com.resumematch.analysis.AnalysisService;
-import com.resumematch.matcher.AnalysisResult;
+import com.resumematch.analysis.AnalysisResult;
 
 @RestController
 @RequestMapping("/api")

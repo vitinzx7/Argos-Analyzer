@@ -22,7 +22,7 @@ import org.slf4j.LoggerFactory;
 
 import com.resumematch.analysis.AnalysisLog;
 import com.resumematch.analysis.JobHistory;
-import com.resumematch.matcher.AnalysisResult;
+import com.resumematch.analysis.AnalysisResult;
 import com.resumematch.matcher.MatchStatus;
 import com.resumematch.matcher.PreviousAnalysis;
 import com.resumematch.matcher.RequirementMatch;

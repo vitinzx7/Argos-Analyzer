@@ -1,6 +1,5 @@
 package com.resumematch.analysis;
 
-import com.resumematch.matcher.AnalysisResult;
 
 /**
  * Registro auxiliar de uma analise concluida.

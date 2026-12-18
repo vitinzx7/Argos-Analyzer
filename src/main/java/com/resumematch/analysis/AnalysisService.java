@@ -3,7 +3,8 @@ package com.resumematch.analysis;
 import java.io.InputStream;
 import java.util.List;
 
-import com.resumematch.matcher.AnalysisResult;
+import org.springframework.stereotype.Service;
+
 import com.resumematch.matcher.ImprovementSimulator;
 import com.resumematch.matcher.JobExtraction;
 import com.resumematch.matcher.JobRequirementExtractor;
@@ -22,6 +23,7 @@ import com.resumematch.pdf.PdfTextExtractor;
 /**
  * Orquestra a analise: curriculo e vaga entram, score e evidencias saem.
  */
+@Service
 public final class AnalysisService {
 
     static final int MAX_RESUME_CHARS = 200_000;
@@ -42,28 +44,8 @@ public final class AnalysisService {
             JobRequirementExtractor requirementExtractor,
             RequirementMatcher matcher,
             ScoreCalculator scoreCalculator,
-            SummaryGenerator summaryGenerator) {
-        this(pdfTextExtractor, sentenceSplitter, requirementExtractor, matcher,
-                scoreCalculator, summaryGenerator, AnalysisLog.NONE);
-    }
-
-    public AnalysisService(PdfTextExtractor pdfTextExtractor,
-            SentenceSplitter sentenceSplitter,
-            JobRequirementExtractor requirementExtractor,
-            RequirementMatcher matcher,
-            ScoreCalculator scoreCalculator,
             SummaryGenerator summaryGenerator,
-            AnalysisLog analysisLog) {
-        this(pdfTextExtractor, sentenceSplitter, requirementExtractor, matcher,
-                scoreCalculator, summaryGenerator, analysisLog, JobHistory.NONE);
-    }
-
-    public AnalysisService(PdfTextExtractor pdfTextExtractor,
-            SentenceSplitter sentenceSplitter,
-            JobRequirementExtractor requirementExtractor,
-            RequirementMatcher matcher,
-            ScoreCalculator scoreCalculator,
-            SummaryGenerator summaryGenerator,
+            ImprovementSimulator improvementSimulator,
             AnalysisLog analysisLog,
             JobHistory jobHistory) {
         this.pdfTextExtractor = pdfTextExtractor;
@@ -72,9 +54,9 @@ public final class AnalysisService {
         this.matcher = matcher;
         this.scoreCalculator = scoreCalculator;
         this.summaryGenerator = summaryGenerator;
+        this.improvementSimulator = improvementSimulator;
         this.analysisLog = analysisLog == null ? AnalysisLog.NONE : analysisLog;
         this.jobHistory = jobHistory == null ? JobHistory.NONE : jobHistory;
-        this.improvementSimulator = new ImprovementSimulator(matcher, scoreCalculator);
     }
 
     public AnalysisResult analyze(String resumeText, String jobText) {
