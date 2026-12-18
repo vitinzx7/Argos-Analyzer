@@ -247,4 +247,22 @@ class AnalysisControllerTest {
             return out.toByteArray();
         }
     }
+
+    @Test
+    void mostraContribuicoesERotinaSemAlterarAPontuacao() throws Exception {
+        mockMvc.perform(post("/api/analyze/text")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"resume":"Utilizei Java. Docker. Inglês B1.",
+                         "job":"Requisitos: Java.\\nDiferenciais: Docker. Inglês técnico.\\nAtividades: Linux."}
+                        """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.score").value(83.3))
+                .andExpect(jsonPath("$.requirements[0].points").value(1.0))
+                .andExpect(jsonPath("$.requirements[1].points").value(0.25))
+                .andExpect(jsonPath("$.requirements[1].weight").value(0.5))
+                .andExpect(jsonPath("$.responsibilities[0].weight").value(0.0))
+                .andExpect(jsonPath("$.unevaluated[0].profileNote").value(
+                        "Nível declarado B1. Confirme a leitura de documentação técnica."));
+    }
 }

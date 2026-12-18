@@ -123,7 +123,7 @@ class AnalysisServiceTest {
         assertThat(result.unevaluated()).extracting(r -> r.text())
                 .containsExactly("Inglês técnico.", "Ferramentas como Movidesk.");
         assertThat(result.unknownTerms()).containsExactly("Movidesk");
-        assertThat(result.summary()).contains("2 trecho(s) de requisito da vaga nao foram avaliados");
+        assertThat(result.summary()).contains("2 trecho(s) fora da cobertura tecnica");
     }
 
     @Test

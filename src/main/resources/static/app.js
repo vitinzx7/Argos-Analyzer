@@ -70,16 +70,16 @@ const GROUPS = [
     {
         status: "PARTIAL",
         title: "Parciais",
-        short: "só em lista",
+        short: "parcial",
         className: "partial",
-        note: "O requisito aparece, mas só em lista ou sem uma frase de ação."
+        note: "Falta um exemplo de uso ou parte do conjunto."
     },
     {
         status: "MISSING",
         title: "Ausentes",
         short: "sem evidência",
         className: "missing",
-        note: "Nenhuma evidência no currículo, ou o termo só aparece negado."
+        note: "Não encontrei evidência de uso. Planos futuros e negações não contam."
     }
 ];
 
@@ -91,8 +91,8 @@ const SECTION_LABELS = {
 };
 
 const REASON_LABELS = {
-    EDUCATION: "formação: o programa ainda não compara curso",
-    LANGUAGE: "idioma: o programa ainda não compara idioma",
+    EDUCATION: "formação",
+    LANGUAGE: "idioma",
     NO_KNOWN_TERM: "nenhum termo do dicionário"
 };
 
@@ -110,7 +110,7 @@ const EVIDENCE_SECTIONS = {
 const SUGGESTION_TYPES = {
     LIST_ONLY: {
         letter: "A",
-        label: "só em lista",
+        label: "parcial",
         title: "O termo aparece no currículo, mas sem frase de ação."
     },
     INDICATED: {
@@ -291,6 +291,7 @@ function pdfForm(job) {
 
 function render(data) {
     const requirements = Array.isArray(data.requirements) ? data.requirements : [];
+    const responsibilities = Array.isArray(data.responsibilities) ? data.responsibilities : [];
     const unevaluated = Array.isArray(data.unevaluated) ? data.unevaluated : [];
     const unknownTerms = Array.isArray(data.unknownTerms) ? data.unknownTerms : [];
     const hasScore = typeof data.score === "number";
@@ -301,6 +302,7 @@ function render(data) {
         pdfWarning: pdfWarningText(data.pdfCheck),
         score: hasScore ? score : null,
         requirements,
+        responsibilities,
         unevaluated,
         unknownTerms,
         improvement: data.improvement || null,
@@ -309,6 +311,10 @@ function render(data) {
 
     scoreElement.textContent = hasScore ? formatScore(score) : "Sem cálculo";
     requiredGap.textContent = requiredGapText(requirements);
+    requiredGap.hidden = !requiredGap.textContent;
+    renderBreakdown(requirements, responsibilities);
+    document.querySelector("#routine").hidden = responsibilities.length === 0;
+    document.querySelector("#routine-list").replaceChildren(...responsibilities.map(renderRequirement));
     const warning = pdfWarningText(data.pdfCheck);
     pdfWarning.textContent = warning;
     pdfWarning.hidden = !warning;
@@ -340,7 +346,7 @@ function render(data) {
     }));
 
     recognized.textContent = requirements.length === 0
-        ? "Nenhum requisito da vaga foi reconhecido pelo dicionário, então não há cálculo."
+        ? "Nenhum requisito pontuável foi reconhecido, então não há cálculo."
         : `${requirements.length} requisito(s) reconhecido(s) pelo dicionário.`;
     summary.textContent = data.summary || "";
     copyStatus.textContent = "";
@@ -349,10 +355,10 @@ function render(data) {
     statusFilter = "ALL";
     renderRequirements();
     renderSimulation(data.improvement, hasScore ? score : null);
-    countUnevaluated.textContent = String(unevaluated.length + unknownTerms.length);
+    countUnevaluated.textContent = String(unevaluated.length + unknownTerms.length + responsibilities.length);
     unevaluatedBox.replaceChildren(renderUnevaluated(data.unevaluated || [], data.unknownTerms || []));
 
-    selectResultTab("tab-requirements");
+    selectResultTab(requirements.length ? "tab-requirements" : "tab-unevaluated");
     showResult();
     void scoreFill.offsetWidth;
     scoreFill.style.transform = `scaleX(${Math.min(100, Math.max(0, score)) / 100})`;
@@ -447,8 +453,8 @@ function renderRequirements() {
     if (requirements.length === 0) {
         const empty = document.createElement("p");
         empty.className = "empty";
-        empty.textContent = "Nenhum requisito da vaga foi reconhecido pelo dicionário, "
-            + "então não há cálculo. Veja a aba \"Não avaliado\".";
+        empty.textContent = "Nenhum requisito pontuável foi reconhecido, "
+            + "então não há cálculo. Veja a aba \"Fora da nota\".";
         groups.replaceChildren(empty);
         return;
     }
@@ -493,6 +499,61 @@ function renderGroup(group, requirements) {
     return section;
 }
 
+function formatPoints(value) {
+    return value.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+}
+
+function breakdownRows(requirements, responsibilities) {
+    const rows = [];
+    const counts = (label, items) => {
+        if (items.length) {
+            const found = items.filter(item => item.status !== "MISSING").length;
+            rows.push([label, `${found} de ${items.length}`]);
+        }
+    };
+    if (requirements.length) {
+        const total = requirements.reduce((sum, item) => sum + item.weight, 0);
+        const points = requirements.reduce((sum, item) => sum + item.points, 0);
+        rows.push(["Pontos ponderados", `${formatPoints(points)} de ${formatPoints(total)}`]);
+    }
+    counts("Obrigatórios", requirements.filter(item => item.priority === "REQUIRED"));
+    counts("Diferenciais", requirements.filter(item => item.priority === "PREFERRED"));
+    counts("Rotina · fora da nota", responsibilities);
+    return rows;
+}
+
+function renderBreakdown(requirements, responsibilities) {
+    const box = document.querySelector("#breakdown");
+    const rows = breakdownRows(requirements, responsibilities);
+    box.hidden = rows.length === 0;
+    box.replaceChildren(...rows.map(([label, value]) => {
+        const row = document.createElement("div");
+        const number = document.createElement("strong");
+        number.textContent = value;
+        row.append(label, number);
+        return row;
+    }));
+    if (rows.length) {
+        const note = document.createElement("small");
+        note.className = "hint";
+        note.textContent = "As contagens incluem evidências parciais. Cada parcial vale metade do peso.";
+        box.append(note);
+    }
+}
+
+function decision(item) {
+    const points = item.weight > 0
+        ? `${formatPoints(item.points)} de ${formatPoints(item.weight)} pt · ` : "";
+    if (item.status === "MISSING") return points + "Sem evidência identificada.";
+    if (item.status === "MATCH") return points + "Uso descrito com uma ação.";
+    const missing = (item.components || []).filter(part => part.status === "MISSING");
+    if (missing.length) return points + `Evidência parcial. Falta confirmar ${missing.map(p => p.name).join(", ")}.`;
+    if (item.evidenceSection === "COURSES" || item.evidenceSection === "EDUCATION") {
+        return points + "Formação identificada. Falta um exemplo de uso.";
+    }
+    return points + "Conhecimento declarado. A prática não ficou clara em todos os termos.";
+}
+
 function renderRequirement(item) {
     const components = Array.isArray(item.components) ? item.components : [];
     const options = components.length > 0
@@ -512,7 +573,10 @@ function renderRequirement(item) {
     if (item.priority === "PREFERRED") {
         name.append(" ", tag("diferencial", "Diferencial: vale metade no score."));
     }
-    entry.append(name);
+    const detail = document.createElement("p");
+    detail.className = "hint decision";
+    detail.textContent = decision(item);
+    entry.append(name, detail);
 
     if (components.length > 0) {
         const parts = document.createElement("ul");
@@ -537,13 +601,8 @@ function renderRequirement(item) {
         }
         evidence.append(highlight(item.evidence, options));
         entry.append(evidence);
-    } else {
-        const hint = document.createElement("p");
-        hint.className = "hint";
-        hint.textContent = "Nenhum trecho do currículo comprova este requisito.";
-        entry.append(hint);
     }
-    entry.append(renderVerdict(item));
+    if (item.priority !== "RESPONSIBILITY") entry.append(renderVerdict(item));
     return entry;
 }
 
@@ -743,11 +802,7 @@ function requiredGapText(requirements) {
         return "";
     }
     const missing = required.filter((r) => r.status === "MISSING");
-    const base = `Obrigatórios com alguma evidência: ${required.length - missing.length} de ${required.length}.`;
-    if (missing.length === 0) {
-        return base;
-    }
-    return `${base} Sem evidência: ${missing.map(displayName).join(", ")}.`;
+    return missing.length ? `Obrigatórios sem evidência: ${missing.map(displayName).join(", ")}.` : "";
 }
 
 function displayName(item) {
@@ -784,14 +839,14 @@ function renderSimulation(improvement, score) {
     if (score === null || !improvement) {
         simulationTotal.textContent = "Sem requisito reconhecido, não há o que simular.";
     } else if (hasTotal) {
-        simulationTotal.textContent = `Fazendo todas: a cobertura iria de ${formatScore(score)} `
+        simulationTotal.textContent = `Com evidência completa nos itens sugeridos, a cobertura iria de ${formatScore(score)} `
             + `para ${formatScore(improvement.scoreWithAll)}/100.`;
     } else if (gaps.length === 0) {
         simulationTotal.textContent = "Todos os requisitos reconhecidos já aparecem numa frase de ação. "
             + "Não há o que simular.";
     } else {
-        simulationTotal.textContent = "Nenhuma mudança de escrita aumenta a cobertura: "
-            + "o que falta não aparece no currículo.";
+        simulationTotal.textContent = "Não há sugestões automáticas para estes itens. "
+            + "Confira as evidências de cada parte.";
     }
     gapsBox.replaceChildren(...(gaps.length > 0 ? [renderGaps(gaps)] : []));
 }
@@ -821,7 +876,7 @@ function renderSuggestion(item) {
     advice.textContent = item.type === "INDICATED"
         ? `Seu currículo tem ${item.indicator}. Se você trabalha com ${spoken}, `
             + `cite ${spoken} numa frase de ação.`
-        : `Se você usou ${spoken} em algum projeto, descreva isso numa frase de ação.`;
+        : practiceAdvice(item, spoken);
     entry.append(head, advice);
 
     if (item.evidence) {
@@ -833,15 +888,24 @@ function renderSuggestion(item) {
     return entry;
 }
 
+function practiceAdvice(item, spoken) {
+    if (/Windows|Linux/.test(item.requirement)) {
+        return `Se você instalou ou configurou ${spoken}, descreva o ambiente e como verificou o resultado.`;
+    }
+    if (/DNS|TCP\/IP|Redes de Computadores/.test(item.requirement)) {
+        return `Se praticou ${spoken}, descreva um diagnóstico de rede e como confirmou a solução.`;
+    }
+    return `Se usou ${spoken}, cite o contexto, a tarefa e o resultado observado.`;
+}
+
 function renderGaps(gaps) {
     const box = document.createElement("div");
     const title = document.createElement("h3");
     title.textContent = `Sem indício no currículo (${gaps.length})`;
     const note = document.createElement("p");
     note.className = "hint";
-    note.textContent = "Nenhum termo do currículo indica estes requisitos. "
-        + "Ficam fora da simulação e não dão pontos. Se a vaga aceita uma alternativa "
-        + "que você já tem, confira na lista de requisitos.";
+    note.textContent = "Faltam termos ou partes de um conjunto. A simulação não completa essas lacunas. "
+        + "Confira as alternativas antes de alterar o currículo.";
     const list = document.createElement("ul");
     list.className = "parts";
     for (const gap of gaps) {
@@ -898,7 +962,7 @@ function renderUnevaluated(items, unknownTerms) {
     if (items.length === 0 && unknownTerms.length === 0) {
         const empty = document.createElement("p");
         empty.className = "empty";
-        empty.textContent = "Nada ficou de fora: todo trecho de requisito da vaga tinha termo do dicionário.";
+        empty.textContent = "Nenhum outro trecho separado para conferência.";
         section.append(empty);
         return section;
     }
@@ -918,6 +982,12 @@ function renderUnevaluated(items, unknownTerms) {
                 tag(SECTION_LABELS[item.section] || "Vaga", "Seção da vaga"),
                 ` ${REASON_LABELS[item.reason] || ""}`);
             entry.append(text, reason);
+            if (item.profileNote) {
+                const note = document.createElement("p");
+                note.className = "decision";
+                note.textContent = item.profileNote;
+                entry.append(note);
+            }
             if (item.resumeEvidence) {
                 const found = document.createElement("blockquote");
                 found.textContent = `No currículo: ${item.resumeEvidence}`;
@@ -996,6 +1066,10 @@ function report(data) {
             : `Resume Match: cobertura técnica ${formatScore(data.score)}/100`,
         ""
     ];
+    for (const [label, value] of breakdownRows(data.requirements, data.responsibilities)) {
+        lines.push(`${label}: ${value}`);
+    }
+    lines.push("Contagens incluem evidências parciais.", "");
     if (data.pdfWarning) {
         lines.push(`Aviso do PDF: ${data.pdfWarning}`, "");
     }
@@ -1008,16 +1082,26 @@ function report(data) {
         for (const item of items) {
             const name = item.priority === "PREFERRED" ? `${item.name} (diferencial)` : item.name;
             lines.push(item.evidence ? `- ${name}: "${item.evidence}"` : `- ${name}`);
+            lines.push("    " + decision(item));
             for (const component of item.components || []) {
                 lines.push(`    ${STATUS_MARKS[component.status] || ""} ${component.name}`);
             }
         }
         lines.push("");
     }
+    if (data.responsibilities.length) {
+        lines.push("Atividades fora da nota");
+        for (const item of data.responsibilities) {
+            lines.push(`- ${item.name} — ${decision(item)}`);
+            if (item.evidence) lines.push("    " + item.evidence);
+        }
+        lines.push("");
+    }
     if (data.unevaluated.length > 0) {
-        lines.push(`Não avaliado pelo programa (${data.unevaluated.length})`);
+        lines.push(`Outros critérios fora da nota (${data.unevaluated.length})`);
         for (const item of data.unevaluated) {
             lines.push(`- ${item.text} [${REASON_LABELS[item.reason] || ""}]`);
+            if (item.profileNote) lines.push("    " + item.profileNote);
             if (item.resumeEvidence) {
                 lines.push(`    No currículo: "${item.resumeEvidence}"`);
             }
@@ -1044,11 +1128,11 @@ function simulationLines(improvement, score) {
     const lines = ["Simulação de melhora (não muda a cobertura; só vale se for verdade)"];
     for (const item of suggestions) {
         const type = SUGGESTION_TYPES[item.type] || { letter: "?" };
-        const why = item.type === "INDICATED" ? `indício: ${item.indicator}` : "só em lista";
+        const why = item.type === "INDICATED" ? `indício: ${item.indicator}` : "parcial";
         lines.push(`- +${formatScore(item.points)} ${spokenName(item.requirement)} [${type.letter}, ${why}]`);
     }
     if (typeof improvement.scoreWithAll === "number") {
-        lines.push(`Fazendo todas: cobertura ${formatScore(improvement.scoreWithAll)}/100`);
+        lines.push(`Cobertura simulada com evidência completa nas sugestões: ${formatScore(improvement.scoreWithAll)}/100`);
         lines.push(ROUNDING_NOTE);
     }
     if (gaps.length > 0) {
