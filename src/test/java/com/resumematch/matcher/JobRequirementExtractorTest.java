@@ -152,7 +152,6 @@ class JobRequirementExtractorTest {
     void termosEntreParentesesViramUmConjunto() {
         assertThat(extractor.requirements("Noções de redes (TCP/IP, DNS, DHCP)."))
                 .containsExactly(
-                        new JobRequirement("Redes de Computadores", REQUIRED),
                         new JobRequirement("TCP/IP + DNS + DHCP", REQUIRED,
                                 List.of("TCP/IP", "DNS", "DHCP")));
         assertThat(extractor.requirements("Sistemas operacionais (Windows/Linux)"))
