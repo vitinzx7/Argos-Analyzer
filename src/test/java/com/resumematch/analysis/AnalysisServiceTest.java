@@ -325,4 +325,17 @@ class AnalysisServiceTest {
         assertThat(service.analyze("Redes", "Requisitos: Redes.\nDiferenciais: protocolos (DNS, DHCP).")
                 .requirements()).hasSize(2);
     }
+
+    @Test
+    void rotinaNaoEntraNoScoreNemNaSimulacao() {
+        String job = "Sobre a vaga\nContato com suporte técnico.\nResponsabilidades: Suporte técnico e AWS."
+                + "\nRequisitos: Java.\nDiferenciais: AWS.";
+        AnalysisResult result = service.analyze("Utilizei Java.", job);
+        assertThat(result.score()).isEqualTo(66.7);
+        assertThat(result.responsibilities()).extracting(r -> r.name()).containsExactly("Suporte Técnico", "AWS");
+        assertThat(result.requirements()).extracting(r -> r.name()).containsExactly("Java", "AWS");
+        assertThat(result.improvement().gaps()).extracting(g -> g.requirement()).containsExactly("AWS");
+        assertThat(service.analyze("Utilizei Java.", "Atividades: Java.").score()).isNull();
+        assertThat(service.analyze("Utilizei Java.", "Atividades: Java obrigatório.").score()).isEqualTo(100.0);
+    }
 }
