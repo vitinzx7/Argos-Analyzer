@@ -57,6 +57,8 @@ public final class JobRequirementExtractor {
     private static final Pattern NOT_REQUIRED_AFTER = Pattern.compile(
             "^\\s+(?:nao\\s+(?:e\\s+)?(?:necessari[oa]|obrigatori[oa]|exigid[oa]|requerid[oa])"
                     + "|e\\s+dispensavel)\\b");
+    private static final Pattern REQUIRED_AFTER = Pattern.compile(
+            "^\\s+e\\s+(?:necessari[oa]|obrigatori[oa]|exigid[oa]|requerid[oa])\\b");
     private static final Pattern LIST_CONNECTOR = Pattern.compile("\\s*(?:,|e|ou|/)\\s*");
     private static final Set<JobSection> LISTED_SECTIONS = Set.of(
             JobSection.REQUIREMENTS, JobSection.RESPONSIBILITIES, JobSection.PREFERRED);
@@ -131,27 +133,32 @@ public final class JobRequirementExtractor {
                 continue;
             }
             List<TermOccurrence> required = new ArrayList<>();
-            boolean previousDispensed = false;
+            boolean dispensedList = false;
             int previousEnd = segment.start();
             for (int i = 0; i < inside.size(); i++) {
                 TermOccurrence term = inside.get(i);
                 int nextStart = i + 1 < inside.size() ? inside.get(i + 1).start() : segment.end();
                 String before = TextNormalizer.normalize(jobText.substring(previousEnd, term.start()));
                 String after = TextNormalizer.normalize(jobText.substring(term.end(), nextStart));
-                boolean dispensed = NOT_REQUIRED_BEFORE.matcher(before).find()
-                        || NOT_REQUIRED_AFTER.matcher(after).find()
-                        || (previousDispensed && LIST_CONNECTOR.matcher(before).matches());
+                boolean startsDispensedList = NOT_REQUIRED_BEFORE.matcher(before).find();
+                boolean continuesDispensedList = dispensedList && LIST_CONNECTOR.matcher(before).matches()
+                        && !REQUIRED_AFTER.matcher(after).find();
+                boolean dispensed = startsDispensedList || continuesDispensedList
+                        || NOT_REQUIRED_AFTER.matcher(after).find();
                 if (dispensed) {
                     unevaluated.add(new UnevaluatedItem(term.matchedText(), segment.section(),
                             UnevaluatedItem.Reason.NOT_REQUIRED));
                 } else {
                     required.add(term);
                 }
-                previousDispensed = dispensed;
+                dispensedList = startsDispensedList || continuesDispensedList;
                 previousEnd = term.end();
             }
 
             if (!inside.isEmpty() && required.isEmpty()) {
+                if (listed) {
+                    UnknownTerms.collect(jobText, segment.start(), segment.end(), allOccurrences, unknownTerms);
+                }
                 continue;
             }
             inside = required;

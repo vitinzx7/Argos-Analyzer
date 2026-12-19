@@ -55,6 +55,19 @@ class AnalysisServiceTest {
         assertThat(required.score()).isEqualTo(50.0);
     }
 
+    @Test
+    void dispensaNaoAfetaRequisitoObrigatorioNemOcultaTermoDesconhecido() {
+        for (String job : List.of("Requisitos: Java não é necessário, Docker é obrigatório.",
+                "Requisitos: Não exigimos Java, Docker é obrigatório.")) {
+            AnalysisResult result = service.analyze("Desenvolvi uma API em Java.", job);
+            assertThat(result.requirements()).extracting(r -> r.name()).containsExactly("Docker");
+            assertThat(result.score()).isEqualTo(0.0);
+        }
+        AnalysisResult unknown = service.analyze("Desenvolvi uma API em Java.",
+                "Requisitos: Java não é necessário, COBOL é obrigatório.");
+        assertThat(unknown.unknownTerms()).contains("COBOL");
+    }
+
     private AnalysisService service(AnalysisLog log) {
         TechnologyDictionary dictionary = new TechnologyDictionary();
         return new AnalysisService(
