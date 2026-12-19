@@ -93,7 +93,8 @@ const SECTION_LABELS = {
 const REASON_LABELS = {
     EDUCATION: "formação",
     LANGUAGE: "idioma",
-    NO_KNOWN_TERM: "nenhum termo do dicionário"
+    NO_KNOWN_TERM: "nenhum termo do dicionário",
+    NOT_REQUIRED: "não exigido pela vaga"
 };
 
 const EVIDENCE_SECTIONS = {

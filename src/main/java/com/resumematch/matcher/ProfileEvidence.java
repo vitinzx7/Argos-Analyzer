@@ -84,7 +84,7 @@ public final class ProfileEvidence {
             Sentence found = switch (item.reason()) {
                 case EDUCATION -> best(sentences, sections, ResumeSection.EDUCATION, EDUCATION);
                 case LANGUAGE -> best(sentences, sections, ResumeSection.LANGUAGES, languages(item.text()));
-                case NO_KNOWN_TERM -> null;
+                case NO_KNOWN_TERM, NOT_REQUIRED -> null;
             };
             result.add(found == null ? item : item.withResumeEvidence(PersonalData.mask(found.text())));
         }

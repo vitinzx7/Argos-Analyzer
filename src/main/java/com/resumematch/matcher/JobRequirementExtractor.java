@@ -50,6 +50,14 @@ public final class JobRequirementExtractor {
                     + "|pos[- ]graduacao|mba|mestrado|doutorado|estudante)\\b");
     private static final Pattern LANGUAGE = Pattern.compile(
             "\\b(?:ingles|espanhol|frances|alemao|italiano|mandarim|japones|idiomas?|english|spanish)\\b");
+    private static final Pattern NOT_REQUIRED_BEFORE = Pattern.compile(
+            "\\b(?:nao\\s+(?:exigimos|exige|exigimos experiencia em|exige experiencia em|"
+                    + "e necessario|e necessaria|e obrigatorio|e obrigatoria|requer|precisa de)\\s+"
+                    + "|dispensamos\\s+)(?:(?:o|a|de|em|experiencia|conhecimento|com)\\s+)*$");
+    private static final Pattern NOT_REQUIRED_AFTER = Pattern.compile(
+            "^\\s+(?:nao\\s+(?:e\\s+)?(?:necessari[oa]|obrigatori[oa]|exigid[oa]|requerid[oa])"
+                    + "|e\\s+dispensavel)\\b");
+    private static final Pattern LIST_CONNECTOR = Pattern.compile("\\s*(?:,|e|ou|/)\\s*");
     private static final Set<JobSection> LISTED_SECTIONS = Set.of(
             JobSection.REQUIREMENTS, JobSection.RESPONSIBILITIES, JobSection.PREFERRED);
     private static final Set<String> NETWORK_PROTOCOLS = Set.of("TCP/IP", "DNS", "DHCP");
@@ -111,6 +119,7 @@ public final class JobRequirementExtractor {
                 continue;
             }
             List<TermOccurrence> inside = occurrences.subList(first, next);
+            List<TermOccurrence> allOccurrences = inside;
             String text = jobText.substring(segment.start(), segment.end());
             String normalized = TextNormalizer.normalize(text);
             boolean listed = LISTED_SECTIONS.contains(segment.section());
@@ -121,6 +130,31 @@ public final class JobRequirementExtractor {
                 }
                 continue;
             }
+            List<TermOccurrence> required = new ArrayList<>();
+            boolean previousDispensed = false;
+            int previousEnd = segment.start();
+            for (int i = 0; i < inside.size(); i++) {
+                TermOccurrence term = inside.get(i);
+                int nextStart = i + 1 < inside.size() ? inside.get(i + 1).start() : segment.end();
+                String before = TextNormalizer.normalize(jobText.substring(previousEnd, term.start()));
+                String after = TextNormalizer.normalize(jobText.substring(term.end(), nextStart));
+                boolean dispensed = NOT_REQUIRED_BEFORE.matcher(before).find()
+                        || NOT_REQUIRED_AFTER.matcher(after).find()
+                        || (previousDispensed && LIST_CONNECTOR.matcher(before).matches());
+                if (dispensed) {
+                    unevaluated.add(new UnevaluatedItem(term.matchedText(), segment.section(),
+                            UnevaluatedItem.Reason.NOT_REQUIRED));
+                } else {
+                    required.add(term);
+                }
+                previousDispensed = dispensed;
+                previousEnd = term.end();
+            }
+
+            if (!inside.isEmpty() && required.isEmpty()) {
+                continue;
+            }
+            inside = required;
             if (!inside.isEmpty()) {
                 if (segment.priority() == RequirementPriority.RESPONSIBILITY) {
                     addSegment(jobText, segment, inside, routines);
@@ -136,7 +170,7 @@ public final class JobRequirementExtractor {
                             ? UnevaluatedItem.Reason.LANGUAGE
                             : UnevaluatedItem.Reason.NO_KNOWN_TERM));
                 }
-                UnknownTerms.collect(jobText, segment.start(), segment.end(), inside, unknownTerms);
+                UnknownTerms.collect(jobText, segment.start(), segment.end(), allOccurrences, unknownTerms);
             }
         }
         // Uma mencao no resumo nao transforma a rotina ou o diferencial em obrigacao.

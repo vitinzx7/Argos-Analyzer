@@ -18,7 +18,9 @@ public record UnevaluatedItem(String text, JobSection section, Reason reason, St
         /** Idioma para conferencia. */
         LANGUAGE,
         /** Nenhum termo do dicionario no trecho. */
-        NO_KNOWN_TERM
+        NO_KNOWN_TERM,
+        /** A vaga informa que o requisito nao e exigido. */
+        NOT_REQUIRED
     }
 
     public UnevaluatedItem(String text, JobSection section, Reason reason) {
