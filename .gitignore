@@ -1,5 +1,6 @@
 HELP.md
 target/
+node_modules/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
@@ -8,6 +9,7 @@ target/
 *.log
 *.csv
 *.pdf
+!docs/exemplos/curriculo-ficticio.pdf
 *.docx
 src/test/resources/curriculos/
 .env

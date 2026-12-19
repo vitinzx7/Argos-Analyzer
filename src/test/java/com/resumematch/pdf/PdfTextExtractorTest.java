@@ -2,14 +2,10 @@ package com.resumematch.pdf;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.jupiter.api.Assumptions.abort;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Comparator;
-import java.util.Optional;
 
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
@@ -21,18 +17,15 @@ import org.junit.jupiter.api.io.TempDir;
 
 class PdfTextExtractorTest {
 
-    private static final Path CURRICULOS = Path.of("src/test/resources/curriculos");
+    private static final Path CURRICULO_FICTICIO = Path.of("docs/exemplos/curriculo-ficticio.pdf");
 
     private final PdfTextExtractor extractor = new PdfTextExtractor();
 
     @Test
-    void extraiTextoDoCurriculoDisponivel() {
-        File pdf = anyResume().orElseGet(
-                () -> abort("Nenhum PDF em " + CURRICULOS + ", teste ignorado"));
+    void extraiTextoDoCurriculoFicticio() {
+        String text = extractor.extract(CURRICULO_FICTICIO.toFile());
 
-        String text = extractor.extract(pdf);
-
-        assertThat(text).isNotBlank();
+        assertThat(text).contains("Desenvolvi uma API em Java", "Configurei o ambiente local com Docker");
     }
 
     @Test
@@ -57,19 +50,6 @@ class PdfTextExtractorTest {
         assertThatThrownBy(() -> extractor.extract(target.toFile()))
                 .isInstanceOf(PdfExtractionException.class)
                 .hasMessageContaining("paginas");
-    }
-
-    private Optional<File> anyResume() {
-        if (!Files.isDirectory(CURRICULOS)) {
-            return Optional.empty();
-        }
-        try (var files = Files.list(CURRICULOS)) {
-            return files.filter(p -> p.toString().toLowerCase().endsWith(".pdf"))
-                    .min(Comparator.naturalOrder())
-                    .map(Path::toFile);
-        } catch (IOException e) {
-            return Optional.empty();
-        }
     }
 
     private File pdfContaining(String content, Path target) throws IOException {

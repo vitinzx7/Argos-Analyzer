@@ -1,0 +1,5 @@
+Requisitos:
+- Java e Spring Boot.
+- PostgreSQL e Docker.
+- AWS.
+- Boa comunicação.
