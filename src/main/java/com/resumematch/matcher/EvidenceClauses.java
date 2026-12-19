@@ -8,7 +8,8 @@ import java.util.regex.Pattern;
 /** Separa mudancas de contexto sem quebrar listas como "configurei DNS, DHCP e TCP/IP". */
 final class EvidenceClauses {
     private static final Pattern CHANGE = Pattern.compile(
-            "(?iu)\\b(?:(?<plan>(?:tenho\\s+)?interesse\\s+em\\s+(?:aprender|estudar|conhecer)"
+            "(?iu)\\b(?:(?<plan>(?:(?:um|meu)\\s+)?plano\\s+(?:(?:de|para)\\s+(?:aprender|estudar|conhecer)|de\\s+estudos)"
+                    + "|(?:tenho\\s+)?interesse\\s+em\\s+(?:aprender|estudar|conhecer)"
                     + "|(?:pretendo|quero|planejo|desejo|vou)\\s+(?:aprender|estudar|usar|utilizar|conhecer))"
                     + "|mas|porém|contudo|(?:(?:não|nao)\\s+)?tenho\\s+conhecimentos?|estou\\s+(?:estudando|aprendendo)"
                     + "|(?<action>(?:(?:não|nao|nunca|jamais)\\s+)?(?:" + ActionVerbs.VERBS + ")))\\b");
