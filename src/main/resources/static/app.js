@@ -33,6 +33,8 @@ const scoreElement = document.querySelector("#score");
 const scoreMax = document.querySelector("#score-max");
 const scoreBar = document.querySelector(".score-bar");
 const scoreFill = document.querySelector("#score-fill");
+const coverageScope = document.querySelector("#coverage-scope");
+const showUnevaluated = document.querySelector("#show-unevaluated");
 const tally = document.querySelector("#tally");
 const summary = document.querySelector("#summary");
 const recognized = document.querySelector("#recognized");
@@ -329,6 +331,8 @@ function render(data) {
     scoreBar.hidden = !hasScore;
     scoreBar.setAttribute("aria-valuenow", String(score));
     scoreBar.dataset.level = score >= 70 ? "high" : score >= 40 ? "medium" : "low";
+    coverageScope.hidden = unevaluated.length === 0 && unknownTerms.length === 0
+        && responsibilities.length === 0;
 
     tally.replaceChildren(...GROUPS.map((group) => {
         const count = requirements.filter((r) => r.status === group.status).length;
@@ -388,6 +392,10 @@ function showEntry() {
 
 again.addEventListener("click", showEntry);
 backToResult.addEventListener("click", showResult);
+showUnevaluated.addEventListener("click", () => {
+    selectResultTab("tab-unevaluated");
+    document.querySelector("#tab-unevaluated").focus();
+});
 
 resultTabs.forEach((tab, index) => {
     tab.addEventListener("click", () => selectResultTab(tab.id));

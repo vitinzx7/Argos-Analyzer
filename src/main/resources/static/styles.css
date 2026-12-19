@@ -553,6 +553,29 @@ button.loading .spinner {
     letter-spacing: 0;
 }
 
+.coverage-scope {
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 0.86rem;
+}
+
+.coverage-scope p {
+    margin: 0 0 6px;
+}
+
+.coverage-scope button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
 .score-bar {
     height: 10px;
     overflow: hidden;
