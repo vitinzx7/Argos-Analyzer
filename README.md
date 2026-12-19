@@ -1,4 +1,4 @@
-# Resume Match
+# Argos Analyzer
 
 POC que compara um currículo em PDF com a descrição de uma vaga e mostra **por
 que** cada requisito foi considerado atendido, parcial ou ausente.
