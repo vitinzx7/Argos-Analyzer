@@ -123,7 +123,8 @@ Resposta:
 - `components`: decisão de cada parte quando o requisito é um conjunto, como
   `TCP/IP + DNS + DHCP`.
 - `unevaluated`: trechos de requisito da vaga que não entraram no score, com
-  a seção e o motivo (`EDUCATION`, `LANGUAGE` ou `NO_KNOWN_TERM`).
+  a seção e o motivo (`EDUCATION`, `LANGUAGE`, `NO_KNOWN_TERM` ou
+  `NOT_REQUIRED` para tecnologia que a vaga dispensa).
 - `unknownTerms`: nomes da vaga que parecem tecnologia mas o dicionário não
   conhece.
 - `improvement`: simulação de melhora (ver abaixo). Não muda o `score`.

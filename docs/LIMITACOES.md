@@ -429,6 +429,13 @@ a requisição até terminar. Para uso público, a leitura deveria rodar com pra
 (ou num processo separado) e o servidor deveria limitar quantas análises rodam
 ao mesmo tempo.
 
+## L27 — Dispensa de requisito depende de padrões de texto · ABERTA
+
+Expressões como "não exigimos Docker" e "Docker não é necessário" ficam fora
+da cobertura. Outras construções podem não ser reconhecidas, por exemplo
+"Docker e Kubernetes não são necessários". Confira a descrição original e os
+itens apresentados antes de interpretar a cobertura.
+
 ---
 
 ## L16 — Tempo quadrático em texto com muitas repetições · RESOLVIDA
