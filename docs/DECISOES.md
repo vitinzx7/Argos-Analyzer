@@ -419,6 +419,8 @@ Regra: nos trechos de requisitos, responsabilidades e diferenciais:
   de curso;
 - trecho sem termo do dicionário vai para a lista com motivo `LANGUAGE` (se
   cita idioma) ou `NO_KNOWN_TERM`;
+- tecnologia explicitamente dispensada em formas reconhecidas, como "não
+  exigimos Docker" ou "Docker não é necessário", vai para `NOT_REQUIRED`;
 - palavra com maiúscula no meio da frase que o dicionário não reconhece vai
   para `unknownTerms` ("Jira", "GLPI", "Google Workspace"). A primeira palavra
   do trecho só conta se tiver maiúscula além da inicial ("PowerShell" conta,
@@ -427,6 +429,9 @@ Regra: nos trechos de requisitos, responsabilidades e diferenciais:
 A apresentação da empresa e os benefícios não entram na lista. Nada disso
 entra no score; a lista existe para que a pessoa saiba o que conferir sozinha
 e para mostrar onde o dicionário precisa crescer.
+
+O reconhecimento de dispensas depende de padrões de texto e não cobre todas as
+formas possíveis. Outras menções à mesma tecnologia ainda podem ser avaliadas.
 
 ---
 
