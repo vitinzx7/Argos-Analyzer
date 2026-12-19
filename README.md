@@ -1,5 +1,7 @@
 # Argos Analyzer
 
+[![CI](https://github.com/vitinzx7/Argos-Analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/vitinzx7/Argos-Analyzer/actions/workflows/ci.yml)
+
 POC que compara um currículo em PDF com a descrição de uma vaga e mostra **por
 que** cada requisito foi considerado atendido, parcial ou ausente.
 
@@ -10,6 +12,8 @@ e roda inteira na máquina.
 
 Feito com Java 21, Spring Boot 4 e Apache PDFBox, com front-end em HTML, CSS e
 JavaScript puro e testes automatizados.
+
+![Resultado de uma análise com currículo e vaga fictícios](docs/imagens/exemplo-analise.png)
 
 > This repository currently contains a Proof of Concept.
 > The scoring algorithm should not be interpreted as a real hiring
@@ -41,6 +45,29 @@ Para gerar o JAR:
 ./mvnw clean package
 java -jar target/resume-match-0.0.1-SNAPSHOT.jar
 ```
+
+### Experimente com dados fictícios
+
+Envie o [currículo de exemplo](docs/exemplos/curriculo-ficticio.pdf) e cole o
+conteúdo da [vaga de exemplo](docs/exemplos/vaga-ficticia.txt). A cobertura
+esperada é 80/100: quatro dos cinco requisitos técnicos aparecem com evidência;
+AWS está ausente. O pedido de comunicação aparece em **Fora da nota**.
+
+### Testes de navegador
+
+Os testes abrem uma instância local temporária, com os registros desligados, e
+conferem a análise de texto e PDF, filtros, edição e simulação. Requerem Node.js
+20 ou superior e npm, além do Java e Maven.
+
+```bash
+./mvnw -DskipTests package
+npm ci
+npx playwright install chromium
+npm run test:browser
+```
+
+Para usar um Chromium já instalado, informe seu caminho em `CHROMIUM_PATH` ao
+executar os testes. O servidor de teste é encerrado ao final.
 
 ## API
 
