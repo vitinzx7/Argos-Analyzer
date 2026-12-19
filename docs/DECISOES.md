@@ -1,9 +1,6 @@
-# Decisões travadas
+# Decisões técnicas
 
-Decisões que já foram tomadas e não devem ser rediscutidas sem evidência nova.
-Cada relatório de bloco aponta para cá em vez de repetir esta lista.
-
-Última atualização: interface com PDF ou texto e score nulo.
+Registro das principais decisões de implementação e suas justificativas.
 
 ---
 
@@ -54,45 +51,11 @@ oração com verbo da lista, todos negados
 Antes, "Nunca utilizei AWS." era PARTIAL e somava meio ponto a quem declarou
 não ter a tecnologia. "Sem" que nega outra coisa não atrapalha: em
 "Configurei pipelines sem downtime com Jenkins." o Jenkins continua MATCH.
-Coerente com a regra de não usar janela de N palavras, "sem experiência em
-Java" não é reconhecido como negação (ver L14).
+Expressões como "sem experiência em Java" também são reconhecidas; outras
+formas ainda não são cobertas (ver L14 em `LIMITACOES.md`).
 
-### D1 — nota de proveniência
-
-Duas rodadas de review afirmaram que a seção 4.3 do plano define
-`MATCH = frase com >= 6 palavras E pelo menos um verbo da lista`, e pediram
-que o histórico atribuísse essa origem ao documento.
-
-Verificação executada nos dois arquivos do plano presentes na máquina:
-
-```
-$ md5sum "PLANO-RESUME-MATCH-POC.md" "PLANO-RESUME-MATCH-POC (1).md"
-001606a9007e084c68bff99bf19fa4d3   (idêntico nos dois arquivos)
-
-$ grep -n "palavras" <cada arquivo>
-(nenhuma ocorrência em todo o documento)
-```
-
-Texto integral da seção 4.3:
-
-```
-1x numa frase com contexto (verbo, ação)  → MATCH
-1x ou mais só em lista solta              → PARTIAL
-não aparece                               → MISSING
-
-"Qualidade decide, frequência só reforça."
-
-"Tecnologias: Java, Docker, Git"           → PARTIAL
-"Coloquei a API em container com Docker"   → MATCH
-```
-
-O plano não define contagem de palavras e sequer define uma lista de verbos.
-Ambos foram propostos em conversa. A decisão de **não** usar contagem
-permanece, para não criar um segundo parâmetro de calibragem sem evidência de
-que seja necessário. O que foi recusado foi apenas a reatribuição da origem.
-
-Ressalva: se existir versão mais recente do plano, ela não está na máquina.
-Reabrir o ponto caso seja apresentada.
+A regra não exige um mínimo de palavras na frase. A decisão evita acrescentar
+um parâmetro sem evidência de que ele melhore a classificação.
 
 ---
 
@@ -173,20 +136,6 @@ A lista foi escrita à mão, não importada. A consulta à API do ESCO em
 português não trouxe conceito para Jira, DHCP, Active Directory nem
 PowerShell, e os rótulos estavam em português de Portugal; importar uma
 taxonomia geral traria termos comuns que viram falso positivo.
-
----
-
-## D4 — Commits
-
-Um commit por bloco por padrão, com commits extras quando houver um checkpoint
-que mereça marcação própria. Sem linha de co-autoria de IA. E-mail real do
-usuário em todos os commits.
-
----
-
-## D5 — Arquivo de instruções fora do versionamento
-
-O `CLAUDE.md` fica no `.gitignore`.
 
 ---
 
