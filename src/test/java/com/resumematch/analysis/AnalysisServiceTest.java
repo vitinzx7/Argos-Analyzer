@@ -28,11 +28,32 @@ import com.resumematch.matcher.RequirementMatcher;
 import com.resumematch.matcher.RequirementPriority;
 import com.resumematch.matcher.ScoreCalculator;
 import com.resumematch.matcher.SentenceSplitter;
+import com.resumematch.matcher.UnevaluatedItem;
 import com.resumematch.pdf.PdfTextExtractor;
 
 class AnalysisServiceTest {
 
     private final AnalysisService service = service(AnalysisLog.NONE);
+
+    @Test
+    void requisitosDispensadosNaoReduzemACobertura() {
+        for (String job : List.of("Requisitos: Java. Não exigimos Docker.",
+                "Requisitos: Java. Docker não é necessário.",
+                "Requisitos: Java é obrigatório, Docker não é necessário.",
+                "Requisitos: Java. Não exigimos Docker e Kubernetes.")) {
+            AnalysisResult result = service.analyze("Desenvolvi uma API em Java.", job);
+            assertThat(result.requirements()).extracting(r -> r.name()).containsExactly("Java");
+            assertThat(result.score()).isEqualTo(100.0);
+            assertThat(result.unevaluated()).extracting(UnevaluatedItem::reason)
+                    .containsOnly(UnevaluatedItem.Reason.NOT_REQUIRED);
+            assertThat(result.unevaluated()).extracting(UnevaluatedItem::text).contains("Docker");
+            assertThat(result.unknownTerms()).doesNotContain("Docker", "Kubernetes");
+        }
+        AnalysisResult required = service.analyze("Desenvolvi uma API em Java.",
+                "Requisitos: Java e Docker.");
+        assertThat(required.requirements()).extracting(r -> r.name()).containsExactly("Java", "Docker");
+        assertThat(required.score()).isEqualTo(50.0);
+    }
 
     private AnalysisService service(AnalysisLog log) {
         TechnologyDictionary dictionary = new TechnologyDictionary();
