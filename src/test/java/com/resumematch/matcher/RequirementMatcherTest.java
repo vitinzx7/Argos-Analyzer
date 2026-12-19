@@ -398,6 +398,14 @@ class RequirementMatcherTest {
 
     @Test
     void separaPlanosDeUsoReal() {
+        assertThat(match("Desenvolvi um plano para estudar Java.", "Java").getFirst().status())
+                .isEqualTo(MatchStatus.MISSING);
+        assertThat(match("Desenvolvi um plano de estudos de Java, mas utilizei Docker.", "Java", "Docker"))
+                .extracting(RequirementMatch::status).containsExactly(MatchStatus.MISSING, MatchStatus.MATCH);
+        assertThat(match("Desenvolvi uma API em Java e pretendo estudar Docker.", "Java", "Docker"))
+                .extracting(RequirementMatch::status).containsExactly(MatchStatus.MATCH, MatchStatus.MISSING);
+        assertThat(match("Desenvolvi uma API em Java.", "Java").getFirst().status())
+                .isEqualTo(MatchStatus.MATCH);
         assertThat(match("Desenvolvi uma API em Java, tenho interesse em aprender Linux e Docker.",
                 "Java", "Linux", "Docker")).extracting(RequirementMatch::status)
                 .containsExactly(MatchStatus.MATCH, MatchStatus.MISSING, MatchStatus.MISSING);
