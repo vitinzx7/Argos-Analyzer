@@ -1062,8 +1062,8 @@ copyButton.addEventListener("click", async () => {
 function report(data) {
     const lines = [
         data.score === null
-            ? "Resume Match: cobertura técnica sem cálculo"
-            : `Resume Match: cobertura técnica ${formatScore(data.score)}/100`,
+            ? "Argos Analyzer: cobertura técnica sem cálculo"
+            : `Argos Analyzer: cobertura técnica ${formatScore(data.score)}/100`,
         ""
     ];
     for (const [label, value] of breakdownRows(data.requirements, data.responsibilities)) {
