@@ -9,7 +9,7 @@ modelo de linguagem, chamada externa nem banco de dados: a análise é determin�
 e roda inteira na máquina.
 
 Feito com Java 21, Spring Boot 4 e Apache PDFBox, com front-end em HTML, CSS e
-JavaScript puro e cerca de 270 testes automatizados.
+JavaScript puro e testes automatizados.
 
 > This repository currently contains a Proof of Concept.
 > The scoring algorithm should not be interpreted as a real hiring

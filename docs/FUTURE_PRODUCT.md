@@ -5,15 +5,15 @@ possibilidade, não um compromisso.
 
 ## Melhorar a evidência
 
-- **Contagem de ocorrências e detecção de seção.** Saber se o termo aparece em
-  "Experiência", "Projetos" ou apenas em "Competências" permite sugerir "cite
-  mais X no trecho de projetos". Toda sugestão continua condicional: o sistema
-  não sabe o que a pessoa viveu.
-- **Requisitos obrigatórios, desejáveis e diferenciais.** A vaga costuma separar
-  esses grupos; hoje todos entram com o mesmo peso. Um peso por grupo tornaria o
-  score mais próximo da leitura humana.
-- **Confidence score por match.** Hoje o status é binário por frase. Uma medida
-  de confiança poderia separar evidência forte de evidência fraca.
+- **Sugestões baseadas em evidências.** A aplicação já identifica algumas
+  seções do currículo e prioriza evidências de experiência e projetos. Poderia
+  usar essa informação para sugerir onde esclarecer experiências existentes.
+  As sugestões devem continuar condicionais: o sistema não sabe o que a pessoa
+  viveu.
+- **Calibração dos pesos.** A aplicação já diferencia requisitos obrigatórios e
+  diferenciais. Os pesos atuais são ponto de partida e precisam de avaliação.
+- **Confiança por classificação.** Uma medida de confiança poderia ajudar a
+  distinguir evidências fortes de casos que precisam de revisão.
 - **Semantic matching por embeddings.** "Criação de serviços HTTP" e "APIs REST"
   descrevem a mesma experiência com palavras diferentes. Um modelo de embeddings
   capturaria isso sem depender de aliases cadastrados à mão.
@@ -30,10 +30,9 @@ possibilidade, não um compromisso.
 
 ## Privacidade e LGPD
 
-Enquanto a aplicação não armazena currículo, o dado pessoal não persiste. No dia
-em que passar a salvar currículo, o projeto guarda dado pessoal de terceiro e
-entra no escopo da LGPD: base legal, finalidade, retenção, exclusão e segurança
-precisam ser tratadas antes de qualquer usuário real.
+O processamento de currículos pode envolver dados pessoais mesmo sem salvar o
+arquivo. A aplicação da LGPD depende do contexto de uso. Finalidade, base legal,
+retenção, exclusão e segurança devem ser avaliadas antes de uso com dados reais.
 
 ## Princípio
 

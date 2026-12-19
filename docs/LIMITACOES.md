@@ -207,7 +207,8 @@ borda à esquerda e o caso `JavaScript` não mudaram.
 
 ## L12 — Alternativas dependem de família cadastrada à mão · ABERTA
 
-Só três famílias existem (nuvem, banco relacional, hospedagem de Git). Uma vaga
+Existem dez famílias cadastradas, incluindo nuvem, bancos relacionais e
+hospedagem de Git. Uma vaga
 com "Java ou Kotlin" ou "React ou Angular" continua gerando dois requisitos, e
 quem tem só um deles recebe um MISSING falso.
 
@@ -416,11 +417,12 @@ título também vira requisito. No teste manual do bloco, "Analista/Desenvolvedo
 Java (Web e Back-end)" fez Back-end aparecer como obrigatório faltando, embora
 os requisitos da vaga fossem só Java, Spring Boot, SQL e Git.
 
-## L26 — Leitura do PDF tem teto de memória e de páginas, mas não de tempo · MITIGADA
+## L26 — Leitura do PDF tem limite de páginas, mas não de tempo · MITIGADA
 
 O PDF chega de fora e um arquivo pequeno pode inflar muito ao ser
-descompactado. A leitura agora tem dois tetos: 64 MB de memória para os streams
-do PDFBox e no máximo 10 páginas. Passou disso, a análise para com erro 422.
+descompactado. A configuração do PDFBox limita a 64 MB o cache de streams,
+mas não estabelece um teto para toda a memória usada no processamento. O
+currículo pode ter no máximo 10 páginas; acima disso, a análise retorna erro 422.
 
 Continua sem limite de tempo: um PDF montado para travar o parser ainda segura
 a requisição até terminar. Para uso público, a leitura deveria rodar com prazo
